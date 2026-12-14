@@ -4,6 +4,10 @@
 
 This organizes the existing single storyline from `场景.txt`, `src/content.mjs`, `src/game.mjs` and `src/evidence_list.mjs`. It describes the current version, not the proposed branches. Where the script and runtime differ, the distinction is explicit.
 
+This is the historical Adam-route baseline. The December 1 awake-Lili revision makes Lili Arthur’s killer, removes the black nail fragments and the unconscious-backyard encounter, and keeps Locke’s awakening at night. Its unimplemented changes are tracked separately in [the route and artwork plan](lili-awake-route-plan.md).
+
+The December 8 revision changes Miko’s actions and discovery: she deliberately provokes the argument, breaks the glass, messages Adam and Lili, and stages an apparent suicide attempt behind the house at the cornfield edge to seek hospital admission. This is author-level truth for the revision, not yet implemented or necessarily known to Locke. See [the revised scene plan](miko-staged-crisis-plan.md); the historical account below retains the old version for comparison.
+
 ## 1. What the player experiences
 
 | Stage | Existing scenes and discoveries | What advances the mystery |

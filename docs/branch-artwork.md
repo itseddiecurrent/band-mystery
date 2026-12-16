@@ -1,6 +1,6 @@
-# 分支美术：已批准与待制作
+# 分支美术核对记录（含剧透）
 
-2026-12-14 · 作者参考／含剧透 · 素材与规划，尚未接入游戏
+[查看新增的 60 张插画与 4 张立绘](branch-artwork-preview.jpg) · [分镜配置](../src/illustrations.mjs) · [通关攻略](walkthrough.md)
 
 ## 已批准并保存
 
@@ -11,27 +11,25 @@
 | 众人从车里搬合奏器材 | [PNG](../assets/gear-unloading.png) | [JPG](../assets/gear-unloading.jpg) | 采用修订版，按独立立绘区分男性面部；蛋仔仍穿黑羽演出服。 |
 | 清醒小莉站在后门旁 | [PNG](../assets/lili-awake-encounter.png) | [JPG](../assets/lili-awake-encounter.jpg) | 没有旧线的昏倒与门撞伤；窗台无罐子。 |
 | 无汽水罐的后院背景 | [PNG](../assets/backyard-rear-door-awake.png) | [JPG](../assets/backyard-rear-door-awake.jpg) | 单独保存无人物背景，保留原线有罐子的图片。 |
-| 屋后发现小柔 | [PNG](../assets/miko-behind-house.png) | [JPG](../assets/miko-behind-house.jpg) | 小柔位于玉米地边，后门可见；保留手腕、水果刀、缺鞋的调查位置，热点尚待回填。 |
+| 屋后发现小柔 | [PNG](../assets/miko-behind-house.png) | [JPG](../assets/miko-behind-house.jpg) | 小柔位于玉米地边，后门可见；保留手腕、水果刀、缺鞋的调查位置。 |
 
-## 还需制作
+## 本轮新绘并接入的镜头
 
-- 楼梯与出口的血迹细节：屋后小柔图已有一部分室外痕迹；按最终房屋布局补足其余场景。
-- 小莉与蛋仔在车边碰面：两人发现彼此，放弃破坏。
-- 小莉独自破坏车辆：先确定她的具体方法，不能默认与蛋仔拧松车轮相同。
-- 威利坠崖的残骸：关键手机等证物无法取得。
-- 威利生还被捕。
-- 小莉用托尼的备用枕头杀害亚瑟的还原。
-- 小莉对质场景，或可配现有立绘的空房间底图。
-- 小柔故意打碎酒杯的真实还原：与她可能给出的误导证词分开。
-- 指向小莉的新证据近景：先写定证据链。
-- 小柔死亡后的场景：待死亡线写作后决定，尽量复用三种车辆结果共用的场景。
+以下为本轮制作的网页素材，和上方作者已批准的四组原图分开记录。场景图为 756 × 500 的 JPG。连续对白共用同一镜头，画面中已有当事人或正在展示物证时隐藏对话立绘。中英文按相同的剧情节点和行号切换。
 
-另需复核：原蛋仔线手部近景是否要补清楚的黑色羽毛残屑。清醒小莉线的无残屑手部可先检查现有图是否足够，不自动另画。蛋仔黑羽立绘与原路死车祸图已存在。
+| 核对位置 | 画面与显示时机 |
+| --- | --- |
+| 小莉和汽水 | 清醒线后门没有罐子，转到[调音箱侧袋](../assets/mixer-pocket.jpg)后才出现汽水。对照[未开封的送检罐](../assets/lab-sealed.jpg)与[冰箱线的饮料](../assets/lab-drinks.jpg)。 |
+| 车边经过 | 同蛋仔谈话后对应[小莉单独到车旁](../assets/lot-alone.jpg)和[坠崖搜寻](../assets/mountain-search.jpg)。同小柔谈话后对应[两人在车旁相遇](../assets/lot-meeting.jpg)和[威利被捕](../assets/willy-custody.jpg)。 |
+| 小柔的证词 | [血迹通往后门](../assets/trail-door.jpg)。救援结果决定听到[病房里的自述](../assets/bedside-locke.jpg)或[未发送的语音](../assets/voice-memo.jpg)。只在她承认摔杯时显示[楼梯上的回忆](../assets/miko-glass.jpg)。 |
+| 小莉的供述 | 初次检验显示[器材箱中的枕头](../assets/pillow-case.jpg)，复查枕套才出现[断环与指纹](../assets/pillow-cord.jpg)。[还原画面](../assets/lili-reconstruction.jpg)出现在小莉说出取枕头的经过时。 |
+| 清醒线尾声 | [两人生还](../assets/bedside-soda.jpg) · [只有小柔生还](../assets/bedside-locke.jpg) · [只有威利生还](../assets/miko-memorial.jpg) · [两人均遇难](../assets/last-load.jpg) |
+| 冰箱线 | [小莉恢复意识](../assets/lili-recovered.jpg)及[托尼起身](../assets/tony-awake.jpg)后切换画面。蛋仔的还原镜头保留在这条线上。 |
+| 自由调查 | 车窗三道划痕、楼梯下话筒与双轨录音各有近景。亚瑟获救使用救援图，凯特医生遇害使用医院楼梯。各结局与证物映射见分镜配置。 |
+| 立绘 | 托尼、洛克、小莉、小柔各增加严肃表情。蛋仔的黑羽演出服与便装沿用既有区分。 |
 
 ## 对应剧情
 
 - [剧情树](plot-tree.md)：汽水、搬器材谈话、车辆结果与救援分支。
 - [小莉清醒线](lili-awake-route-plan.md)：枕头杀人、无黑羽、两种车边结果。
 - [小柔场景与救援](miko-staged-crisis-plan.md)：屋后发现、隐藏四分钟、死亡与车辆结果的证据组合。
-
-本次素材与规划提交不改变游戏代码、对白、存档、调查门槛或计时行为；不表示这些路线已经可玩。玩家路线图与创作画布的运行数据也未在本次扩展。

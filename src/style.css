@@ -470,3 +470,10 @@ dialog li { padding: .25rem 0; }
 #lens.found { box-shadow: 0 0 0 3px #f4cf8b, 0 0 22px #e9b96877; }
 #lens-hint { position: absolute; left: 50%; bottom: .65rem; transform: translateX(-50%); width: max-content; max-width: 90%; margin: 0; padding: .4rem .65rem; background: #111014ed; color: #f6e5c8; font-size: .8rem; line-height: 1.4; text-align: center; pointer-events: none; z-index: 5; }
 #stage.magnifying:focus-visible { outline: 2px solid #f4cf8b; outline-offset: -2px; }
+
+/* CGs contain the cast already. Preserve their aspect ratio and clue details. */
+#stage.illustrated #scene { object-fit: contain; filter: none; }
+#stage.illustrated { background: #0a0a0e; }
+
+/* In the interrogation the broken band is on Lili's right wrist. */
+#scene[src*="/lili-question.jpg"], .storyline-node img[src*="/lili-question.jpg"] { transform: scaleX(-1); }

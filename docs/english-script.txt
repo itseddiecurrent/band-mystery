@@ -837,8 +837,414 @@ Miko doesn't answer.
 End.
 
 ========================================================================
+LILI — [awake-load]
+========================================================================
+
+Tony calls us out to unload the last of the gear. I slip the unopened can into the side pocket of my mixer case.
+
+LILI
+I thought you never let a drink near that case.
+
+LOCKE
+I’ll take it out as soon as we’re done.
+
+Miko’s coiling cables. Adam props his guitar case against the car to check his watch.
+
+========================================================================
+LILI — [awake-talkAdam]
+========================================================================
+
+LOCKE
+Adam, where’d those extra eight bars come from in the encore?
+
+ADAM
+You caught that? Here, I’ll sing it for you.
+
+He makes me listen to the recording too. By the time he reaches Willy’s car, Lili’s already back inside.
+
+========================================================================
+LILI — [awake-talkMiko]
+========================================================================
+
+LOCKE
+Miko, that lead’s dead. I tied a knot in it.
+
+MIKO
+I know. Last time you said that, I switched sockets and sang the whole set.
+
+I kneel to find the plug. Willy’s lights flash. Lili and Adam stand face to face. They both take a step back.
+
+========================================================================
+LILI — [awake-silver]
+========================================================================
+
+LOCKE
+There’s something silver in his left hand. Nothing under his nails, though.
+
+========================================================================
+LILI — [awake-doorAwake]
+========================================================================
+
+Our torch catches Lili by the back steps, one arm folded across her chest.
+
+LILI
+Have you seen Miko? She sent me “Come round the back.” I only just saw it.
+
+LOCKE
+When did you get here?
+
+LILI
+As soon as I heard the glass break. I’ve been here ever since. Why?
+
+TONY
+Arthur’s dead. Did you go into my room? I’m missing a pillow.
+
+LILI
+No. There’s nowhere to sit in there.
+
+========================================================================
+LILI — [awake-casePocket]
+========================================================================
+
+LOCKE
+My mixer case is still by the door. The zip’s stuck… The can’s in there. Tab intact.
+
+TONY
+Has that thing been on all night?
+
+LOCKE
+I forgot to stop recording. One mic by the stairs, another at the back door.
+
+TONY
+Someone smashed my rear window. The signal blocker’s gone. No wonder we can’t get a call out.
+
+========================================================================
+LILI — [awake-edgeReturn]
+========================================================================
+
+Adam runs back from behind the house, still in his feather costume, trouser legs muddy.
+
+ADAM
+Out back! Right by the cornfield. I called her name over and over. Nothing.
+
+========================================================================
+LILI — [awake-edgeFind]
+========================================================================
+
+Miko lies beside the first row of corn behind the house. Tony kneels beside her.
+
+LILI
+Give me the torch. I’ll hold it.
+
+========================================================================
+LILI — [awake-trail]
+========================================================================
+
+LOCKE
+From the stairs to the back door. A few drops past the steps, too. All the way to her.
+
+========================================================================
+LILI — [awake-urgency]
+========================================================================
+
+ADAM
+Locke, find the blocker! I’ll flag down a car. Tony, stay with her.
+
+LOCKE
+It’s worse than I thought. She needs a hospital. Four minutes. I can’t let this take any longer. Find the blocker.
+
+========================================================================
+LILI — [awake-solo]
+========================================================================
+
+ADAM
+I went over after we played that recording. She’d gone. Something looked wrong by the car, so I left it alone.
+
+LOCKE
+What were you going to do?
+
+ADAM
+I didn’t want Willy driving away. After that? I was upstairs packing.
+
+========================================================================
+LILI — [awake-meet]
+========================================================================
+
+ADAM
+I ran into Lili by the car. She asked what I was up to. I asked her the same thing.
+
+ADAM
+We both wanted to mess with Willy’s car. Neither of us dared with the other watching. I went upstairs to pack.
+
+========================================================================
+LILI — [awake-messageTime]
+========================================================================
+
+ADAM
+I heard glass and opened my door. Miko ran past. Arthur was already at the foot of the stairs.
+
+ADAM
+At 12:41 she sent “Come round the back.” My phone was in my guitar case. I only just dug it out.
+
+LOCKE
+That’s what she sent Lili, too.
+
+========================================================================
+LILI — [awake-rescued]
+========================================================================
+
+The ambulance pulls away. Just before dawn, Dr. Kate calls.
+
+DR. KATE
+Miko’s awake. She’d like you to bring that lychee soda when you come.
+
+========================================================================
+LILI — [awake-lost]
+========================================================================
+
+The ambulance sits outside for a long time. Tony still has the torch in his hand when Dr. Kate calls.
+
+DR. KATE
+Locke, we lost Miko.
+
+Tony hands me the torch. It’s still on, lighting the toes of my shoes.
+
+========================================================================
+LILI — [awake-cliff]
+========================================================================
+
+Police locate Willy’s car below the mountain road. He died in the fall. His phone is buried in the wreckage and couldn’t be recovered.
+
+LOCKE
+I can’t ask him what he saw that night.
+
+========================================================================
+LILI — [awake-custody]
+========================================================================
+
+Willy was arrested after driving away. Police recovered footage of him abusing Miko from his seized phone.
+
+LOCKE
+He insists he’d already let go when Arthur fell. All the photo proves is whose tie clip it was.
+
+========================================================================
+LILI — [awake-visitMiko]
+========================================================================
+
+MIKO
+Where’s my soda?
+
+LOCKE
+The police took it for testing. Who did you ask to come round the back?
+
+MIKO
+Lili and Adam. I started that fight between Willy and Arthur on purpose. I broke the glass, too. When Arthur fell, I panicked.
+
+MIKO
+I’d had a miscarriage. I needed a hospital. If they thought I’d tried to take my life, they’d get me out of there. Nobody would ask me about the stairs.
+
+MIKO
+I wanted them to find me. I didn’t want to die.
+
+========================================================================
+LILI — [awake-lastNote]
+========================================================================
+
+There’s an unsent voice memo on Miko’s phone. Dr. Kate hears her name.
+
+“Kate, I’ve had a miscarriage. I need a hospital. I started the fight. I broke the glass. If they think I tried to end it, they’ll take me away first, won’t they?”
+
+LOCKE
+She messaged two people. She was waiting for someone to come.
+
+========================================================================
+LILI — [awake-lab]
+========================================================================
+
+The postmortem confirms asphyxia. Police found Tony’s spare pillow in a flight case under the stairs. The blood on it is Arthur’s.
+
+A sedative was detected in the milk and in the soda from the mixer case. The can was unopened when recovered.
+
+LOCKE
+Upstairs I drank the water Miko brought me. The lab found the same drug in my glass. Neither Lili nor I drank the soda.
+
+========================================================================
+LILI — [awake-tracks]
+========================================================================
+
+At 12:40, glass breaks. The stair mic picks up a heavy thud, then a cough.
+
+LOCKE
+At 12:41 the back door opens. Hear Miko calling Adam? Now listen to the stair mic.
+
+At 12:43 Lili asks by the stairs, “Arthur? Were you at the window? Did you see me?” A minute later Tony’s door creaks. At 12:47 the back door opens again.
+
+========================================================================
+LILI — [awake-seam]
+========================================================================
+
+TONY
+Mum made that pillowcase. She tied a red cord to the broken zip.
+
+A broken piece of blue plastic is caught on the cord. The fracture matches the torn concert wristband still on Lili’s right wrist.
+
+LOCKE
+Can you zoom in? What about the bloody print under the knot?
+
+The lab identifies Lili’s fingerprint in Arthur’s blood.
+
+========================================================================
+LILI — [awake-carSolo]
+========================================================================
+
+Parking footage shows Lili crouching alone beside Willy’s car. Adam enters the frame after she leaves.
+
+LOCKE
+There’s a figure reflected in the upstairs window. I can’t tell who it is or which way they’re looking.
+
+========================================================================
+LILI — [awake-carMeet]
+========================================================================
+
+Parking footage shows them stepping apart. Police found no signs of tampering on Willy’s car.
+
+LOCKE
+Lili glances up at the window. The glare hides whoever’s inside.
+
+========================================================================
+LILI — [awake-question]
+========================================================================
+
+LOCKE
+Lili, you said you went straight out back when the glass broke. I heard you on the stair mic.
+
+LILI
+I called his name. To see if he was breathing.
+
+LOCKE
+You asked if he saw you. How did your bloody fingerprint get on Tony’s pillow?
+
+She slips the torn blue band off her right wrist.
+
+========================================================================
+LILI — [awake-admitSolo]
+========================================================================
+
+LILI
+I tampered with Willy’s car. The upstairs curtain moved. I thought Arthur saw everything. I was inside before Adam got there.
+
+========================================================================
+LILI — [awake-admitMeet]
+========================================================================
+
+LILI
+I meant to tamper with the car. Then Adam turned up. Neither of us did it. I saw the curtain move and thought Arthur had worked it out.
+
+========================================================================
+LILI — [awake-admit]
+========================================================================
+
+LILI
+Miko told me she still slept with Willy and Arthur together after the breakup. I kept thinking about what she’d told me.
+
+LILI
+Arthur coughed after he fell. I asked if he’d seen me. He never answered.
+
+LILI
+I was afraid he’d talk. I got the spare pillow from Tony’s room and came back and smothered Arthur. I put it in the case under the stairs. Then I went out back.
+
+LOCKE
+I still don’t know if Arthur was the one at the window.
+
+Police arrest Lili on suspicion of murdering Arthur. The theft of the blocker remains a separate investigation.
+
+========================================================================
+LILI — [awake-bothGone]
+========================================================================
+
+Tony comes for the last of the gear. One guitar bears Miko’s name, the other Willy’s. He makes two trips.
+
+TONY
+Locke, could you shut the boot for me?
+
+========================================================================
+LILI — [awake-onlyWilly]
+========================================================================
+
+After Miko’s memorial, the police call. The footage on Willy’s phone has gone to the prosecutor.
+
+LOCKE
+I pocket my phone. Her name is still at the top of the group chat.
+
+========================================================================
+LILI — [awake-onlyMiko]
+========================================================================
+
+MIKO
+They still haven’t found Willy’s phone?
+
+LOCKE
+No. If there’s something you want to say, I’m here.
+
+Miko pulls the chair closer to her bed. I sit down and wait.
+
+========================================================================
+LILI — [awake-bothLive]
+========================================================================
+
+MIKO
+They’ve got what was on Willy’s phone. Do I have to go through it again?
+
+DR. KATE
+Rest today. If you want to talk tomorrow, I’ll be there.
+
+I leave a fresh can of lychee soda by her bed. This time Miko opens it herself.
+
+========================================================================
 CLUE NOTEBOOK — REFERENCE TEXT, NOT SPOKEN DIALOGUE
 ========================================================================
+
+Silver in the palm [awake-silver]
+Arthur clutches something silver in his left hand. Nothing under his nails.
+
+Lili’s timeline [awake-doorAwake]
+Lili says she was at the back door from the moment the glass broke and never entered Tony’s room.
+
+Mixer case pocket [awake-casePocket]
+The can is sealed. The mics by the stairs and back door were recording all night.
+
+Blood trail [awake-trail]
+Blood leads from the stairs to the yard. It doesn’t establish how Miko was injured.
+
+Matching messages [awake-messageTime]
+At 12:41 Miko sent the same message to Adam and Lili.
+
+Mountain road crash [awake-cliff]
+Willy died in the crash. His phone was never recovered.
+
+Phone in police custody [awake-custody]
+Willy was arrested. Police recovered evidence of abuse from his phone.
+
+By the hospital bed [awake-visitMiko]
+Miko admits starting the fight and breaking the glass. She wanted someone to find her and take her to hospital.
+
+Unsent voice memo [awake-lastNote]
+In the recording Miko mentions breaking the glass and wanting to get to hospital.
+
+Blood and toxicology [awake-lab]
+Arthur’s blood was on the spare pillow. He died of asphyxia. The soda was sealed.
+
+Two microphones [awake-tracks]
+Lili spoke by the stairs at 12:43. The back door opened again four minutes later.
+
+Traces on the red cord [awake-seam]
+The fragment matches Lili’s wristband. Her print under the knot was made in Arthur’s blood.
+
+Minutes apart [awake-carSolo]
+Lili left before Adam arrived. The figure at the window can’t be identified.
+
+Two by the car [awake-carMeet]
+They stepped apart. Inspection found no tampering.
 
 Woman's shoe by the doorway [bedroom-shoe]
 One woman's shoe by the door. Whose is it?
@@ -980,6 +1386,13 @@ One bed. A blanket and air mattress on the floor. No one here.
 
 Miko and Lili's room [miko-lili-bedroom]
 Empty. Miko's shoulder bag is still here.
+
+========================================================================
+ROUTE VARIANTS
+========================================================================
+
+ADAM RETURNS — LILI AWAKE [danzai-return-awake]
+Adam comes out of the cornfield, still in his feather costume, mud up his pant legs.
 
 ========================================================================
 PARTY CHOICES

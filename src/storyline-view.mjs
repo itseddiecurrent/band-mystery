@@ -1,5 +1,5 @@
 import { storylineFor, storylineChapters } from './storyline.mjs?v=magnifier-clues-1';
-import { t } from './i18n.mjs?v=magnifier-clues-1';
+import { t } from './i18n.mjs?v=party-2';
 
 // Map coordinates describe the route, while the HUD remains anchored to the viewport.
 const NODE_W = 224;
@@ -7,7 +7,7 @@ const NODE_H = 126;
 const GAP = 330;
 const HEIGHT = 680;
 const levels = [290, 170, 330, 250, 390, 230, 340, 190];
-const point = node => ({ x: 160 + node.row * GAP, y: node.lane === 'upper' ? 100 : node.lane === 'lower' ? 360 : node.id === 'party' ? 230 : levels[node.row % levels.length] });
+const point = node => ({ x: 160 + node.row * GAP, y: node.lane?.startsWith('end') ? 10 + Number(node.lane.at(-1)) * 172 : node.lane === 'upper' ? 100 : node.lane === 'lower' ? 360 : node.id === 'party' ? 230 : levels[node.row % levels.length] });
 const element = (tag, className, text) => {
   const result = document.createElement(tag);
   if (className) result.className = className;

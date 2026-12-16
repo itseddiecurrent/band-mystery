@@ -1,10 +1,12 @@
+import { canShowActor, classicArt, evidenceArt, seriousPortraits } from './illustrations.mjs';
+import { installTide } from './tide-ui.mjs?v=party-2';
 import { arthurRelationships, characterProfileNames, clues, dialogues, nearbyScenes, portrait, portraitFor, profiles, reviewGroups, purseHotspots, purseImages, scenes, sodaChoices, storyTransitions } from './content.mjs?v=magnifier-clues-1';
-import { bedrooms, canEnterCornfield, canSearchBedrooms, dispatch, newGame, parseSave, SAVE_KEY, visitDestinations } from './game.mjs?v=magnifier-clues-1';
+import { timingRescue, bedrooms, canEnterCornfield, canSearchBedrooms, dispatch, newGame, parseSave, SAVE_KEY, visitDestinations } from './game.mjs?v=magnifier-clues-1';
 import { pointInHotspot, requiresMagnifier } from './magnifier.mjs?v=magnifier-clues-1';
-import { canSolve } from './evidence_list.mjs';
+import { awakeReviews, canSolve } from './evidence_list.mjs';
 import { createPortraitCache, portraitFilename } from './portrait-cache.mjs';
 import { installAnalytics } from './analytics.mjs';
-import { t, readLanguage, setLanguage, applyPageLanguage, localizedLine, localizedHistory } from './i18n.mjs?v=magnifier-clues-1';
+import { t, readLanguage, setLanguage, applyPageLanguage, localizedLine, localizedHistory } from './i18n.mjs?v=party-2';
 import { renderStoryline } from './storyline-view.mjs?v=magnifier-clues-1';
 
 setLanguage(readLanguage());
@@ -55,7 +57,7 @@ function collectArtworkFiles(value, files, seen = new WeakSet()) {
 function gameImageUrls() {
   const files = new Set([asset('title-screen.png'), asset('bitcoin-wallet.png'), asset('danzai-flashback.png')]);
   for (const content of [scenes, dialogues, clues, purseImages]) collectArtworkFiles(content, files);
-  return [...files, ...new Set([...Object.values(portrait), '蛋仔.png'].map(portraitAsset))];
+  return [...files, ...new Set([...Object.values(portrait), ...Object.values(seriousPortraits), '蛋仔.png'].map(portraitAsset))];
 }
 
 function updateAssetProgress(done, total) {
@@ -112,7 +114,7 @@ async function loadGameImages() {
     title.src = asset('title-screen.png');
     // The invite form should never wait on Chrome's image decoder after all bytes are cached.
     title.decode().catch(() => false);
-    portraitCache.preload([...Object.values(portrait), '蛋仔.png']);
+    portraitCache.preload([...Object.values(portrait), ...Object.values(seriousPortraits), '蛋仔.png']);
     decodeImageUrl(asset(scenes.wake.image));
     decodeImageUrl(asset(scenes.wake.backstageImage));
     byId('invite-code').disabled = false;
@@ -258,7 +260,27 @@ function save() {
   }
 }
 
+// Only foreground play counts. Flush partial seconds before transitions and suspension.
+let rescueTick;
+function syncRescueClock() {
+  const now = performance.now();
+  if (timingRescue(game?.progress) && rescueTick !== undefined) {
+    const elapsed = now - rescueTick;
+    if (elapsed < 5000) game.progress.searchMs = Math.min(240000, game.progress.searchMs + elapsed);
+  }
+  rescueTick = timingRescue(game?.progress) && !document.hidden && document.hasFocus() ? now : undefined;
+}
+function persistClock() {
+  if (!timingRescue(game?.progress)) return;
+  syncRescueClock();
+  save();
+}
+setInterval(persistClock, 1000);
+for (const event of ['focus','blur','pagehide','pageshow']) window.addEventListener(event, persistClock);
+document.addEventListener('visibilitychange', persistClock);
+
 function send(type, extra = {}) {
+  syncRescueClock();
   if (!accessGranted || !game) return;
   const previous = game;
   const result = dispatch(game, { type, ...extra });
@@ -288,7 +310,8 @@ function setImage(name) {
 
 function setPortrait(speaker, dialogueId) {
   const current = byId('portrait');
-  const file = speaker && portraitFor(speaker, dialogueId);
+  const serious = !['opening-backstage','opening-memory','party-soda','party-soda-fridge','party-soda-taken','awake-load','awake-talkMiko','awake-talkAdam'].includes(dialogueId);
+  const file = speaker && ((serious && seriousPortraits[speaker]) || portraitFor(speaker, dialogueId, game?.progress));
   if (!file) {
     portraitTarget = null;
     current.hidden = true;
@@ -301,6 +324,7 @@ function setPortrait(speaker, dialogueId) {
     if (portraitTarget !== entry || !entry.loaded) return;
     const previous = byId('portrait');
     entry.image.id = 'portrait';
+    entry.image.alt = t(speaker);
     entry.image.hidden = false;
     if (previous !== entry.image) {
       previous.hidden = true;
@@ -338,6 +362,7 @@ function render() {
     return;
   }
 
+  syncRescueClock();
   const progress = game.progress;
   const location = progress.visiting ?? progress.scene;
   const searchingJammer = progress.searchingJammer === true;
@@ -348,25 +373,28 @@ function render() {
   const hospitalMemory = dialogue?.id === 'miko-memory';
   const jammerCloseup = location === 'fireplace' && !progress.visiting && !dialogue && progress.jammer === 'found';
   const scene = jammerCloseup ? scenes.fireplace.closeup : scenes[location];
-  byId('back').disabled = !game.past.length;
+  byId('back').disabled = !game.past.length || timingRescue(progress);
   byId('forward').disabled = !dialogue && !game.future.length;
   const currentLine = dialogue ? localizedLine(progress) : null;
   const artwork = currentLine?.[2];
-  const sceneImage = dialogue?.id === 'opening-memory' ? scenes.wake.image : sodaCloseup ? 'party-soda-closeup.png' : searchingJammer && location === 'tony' ? scenes.tony.emptyImage : scene.image;
-  setImage(artwork?.image ?? (backstageMemory ? scenes.wake.backstageImage : hospitalMemory ? scenes.landing.image : dialogue?.id === 'hand' ? clues.hand.image : sceneImage));
+  const sceneImage = progress.liliAwake && ['yard','danzai-statement'].includes(location) ? 'backyard-rear-door-awake.png' : dialogue?.id === 'opening-memory' ? scenes.wake.image : sodaCloseup ? 'party-soda-closeup.png' : searchingJammer && location === 'tony' ? scenes.tony.emptyImage : scene.image;
+  const cut = dialogue && classicArt(dialogue.id,dialogue.line,artwork?.image);
+  const frame = cut || (progress.tonyAwake && location === 'tony' && !searchingJammer ? 'tony-bedroom-empty.png' : sceneImage);
+  setImage(frame);
+  stage.classList.toggle('illustrated', Boolean(dialogue && !canShowActor(frame)));
   preloadLikelyNextImages(progress, location);
   byId('scene').alt = t(artwork?.alt ?? (dialogue?.id === 'opening-memory' ? scenes.wake.label : sodaCloseup ? '洛克与小莉之间的沙发坐垫上，小莉手边放着一罐灰色汽水' : backstageMemory ? '演出结束后的后台' : hospitalMemory ? '昨晚楼梯口的回忆' : dialogue?.id === 'hand' ? clues.hand.label : scene.label));
   const description = byId('scene-description');
   description.textContent = t(scene.description ?? '');
   description.hidden = !scene.description;
   const [speaker, line] = currentLine ?? [];
-  stage.classList.toggle('speaking', sodaCloseup ? false : backstageMemory || ['willy-crash', 'hand'].includes(dialogue?.id) ? Boolean(speaker) : Boolean(dialogue));
+  const actor = canShowActor(frame) ? speaker : null;
+  stage.classList.toggle('speaking', Boolean(actor));
   stage.classList.toggle('memory', location === 'tony-memory' || Boolean(artwork?.memory) || partyMemory || backstageMemory || dialogue?.id === 'opening-memory' || hospitalMemory || dialogue?.id === 'final-reconstruction');
   stage.classList.toggle('backstage-memory', backstageMemory);
   stage.classList.toggle('party-memory', partyMemory);
-  stage.classList.toggle('party-paused', Boolean(progress.partyRoutePaused));
   byId('dialogue').hidden = !dialogue;
-  setPortrait(speaker, dialogue?.id);
+  setPortrait(actor, dialogue?.id);
   stage.classList.toggle('finished', progress.finished);
   byId('ending').hidden = !progress.finished;
   if (dialogue) {
@@ -374,7 +402,7 @@ function render() {
     byId('line').textContent = t(line);
   }
 
-  const exploring = !dialogue && !progress.finished && !progress.profilesPending && !progress.sodaChoicePending && !progress.partyRoutePaused;
+  const exploring = !dialogue && !progress.finished && !progress.profilesPending && !progress.sodaChoicePending;
   const inspecting = exploring && !progress.visiting;
   const inTonyChapter = progress.scene === 'tony' && !searchingJammer;
   const beforeWakingTony = inTonyChapter && !progress.tonyAwake;
@@ -385,6 +413,8 @@ function render() {
   hotspots.replaceChildren();
   if (exploring) {
     for (const item of scene.hotspots) {
+      if (progress.liliAwake && item.id === 'drink') continue;
+      if (item.id === 'awake-trail' && progress.clues.includes(item.id)) continue;
       if (searchingJammer && !['jammer', 'disable-jammer', 'bedroom-shoe', 'miko-purse'].includes(item.id)) continue;
       const earlyDrink = location === 'yard' && item.id === 'drink' && (!progress.tonyAwake || inTonyChapter);
       const revisitArthur = inTonyChapter && location === 'arthur' &&
@@ -431,13 +461,24 @@ function render() {
     for (const choice of sodaChoices) actions.append(button(choice.label, () => send('choose-soda', { id: choice.id })));
     actions.querySelector('button')?.focus();
   } else { actions.removeAttribute('aria-label'); actions.removeAttribute('role'); }
-  if (progress.partyRoutePaused) {
-    const message = document.createElement('p');
-    message.className = 'party-route-pause';
-    message.textContent = t('本路线暂时到这里。小莉保持清醒，后续剧情尚未开放。');
-    actions.append(message);
-    const index = game.history.findLastIndex(row => row.checkpoint?.sodaChoicePending);
-    if (index >= 0) actions.append(button('返回饮料选择', () => send('rewind', { index })));
+  if (inspecting && progress.liliAwake) {
+    if (location === 'gear') {
+      actions.append(button('和蛋仔聊返场', () => send('talk', { id: 'adam' })),
+        button('帮小柔收线', () => send('talk', { id: 'miko' })));
+    }
+    if (location === 'awakeDoor') actions.append(button('查看调音箱', () => send('awake-casePocket')));
+    if (location === 'edge') {
+      if (progress.clues.includes('awake-trail')) actions.append(button('回屋求救', () => send('search-jammer')));
+      else actions.append(button('查看屋后的血迹', () => send('awake-trail')));
+    }
+    if (location === 'findings') {
+      const labels = { 'awake-tracks': '复听两路录音', 'awake-lab': '复查死因与药检', 'awake-seam': '复查枕套' };
+      for (const group of awakeReviews(progress)) {
+        const control = button(labels[group] ?? '核对车边录像', () => send('review-group', { group }));
+        control.disabled = progress.clues.includes(group);
+        actions.append(control);
+      }
+    }
   }
   if (inspecting && !searchingJammer) {
     if (['tony', 'hospital', 'review'].includes(progress.scene) && progress.clues.includes('milk') && !progress.clues.includes('tony-pillow')) {
@@ -485,7 +526,7 @@ function render() {
       actions.append(button('回后院', () => send('return-yard')));
     }
     if (progress.scene === 'yard' && canEnterCornfield(progress)) {
-      actions.append(button('去小柔那里看看', () => send('cornfield')));
+      actions.append(button(progress.liliAwake ? '屋后的空地' : '去小柔那里看看', () => send('cornfield')));
     }
     // if (progress.scene === 'band-bedroom') {
     //   actions.append(button('查看门口地面', () => send('bedroom-shoe')));
@@ -506,7 +547,7 @@ function render() {
     }
     if (progress.scene === 'old-photo') actions.append(button('查看去年夏天的合照', () => send('record-old-photo')));
     if (['group-photo', 'old-photo'].includes(progress.scene) && progress.clues.includes('tie-clip')) {
-      actions.append(button('查看警方调查结果，随后去医院', () => send('hospital')));
+      actions.append(button(progress.liliAwake ? '听取警方通报' : '查看警方调查结果，随后去医院', () => send('hospital')));
     }
     if (progress.scene === 'willy-crash' && progress.clues.includes('willy-phone')) {
       actions.append(button('去医院看小柔', () => send('hospital')));
@@ -518,7 +559,7 @@ function render() {
       if (location === 'yard') actions.append(button('去后门等待救援', () => send('danzai-statement')));
     }
     for (const destination of visitDestinations(progress)) {
-      actions.append(button(t('去{place}', { place: scenes[destination].label }), () => send('visit', { scene: destination })));
+      actions.append(button(destination === 'yard' ? '去后院' : t('去{place}', { place: scenes[destination].label }), () => send('visit', { scene: destination })));
     }
   }
   if (exploring && !searchingJammer && (progress.visiting || inTonyChapter)) {
@@ -547,9 +588,10 @@ function appendText(container, message) {
 
 function showClue(container, id) {
   const clue = clues[id];
-  if (clue.image) {
+  const illustration = clue.image || (evidenceArt[id] && evidenceArt[id] + '.jpg');
+  if (illustration) {
     const img = document.createElement('img');
-    img.src = asset(clue.image);
+    img.src = asset(illustration);
     img.alt = t(clue.label);
     if (id === 'arthur-phone') img.className = 'phone-clue';
     if (clue.crop) {
@@ -702,7 +744,7 @@ function openPanel(kind) {
     game.history.forEach((row, index) => {
       const item = document.createElement('li');
       item.textContent = labels[index];
-      if (row.checkpoint) item.append(' ', button('从此处继续', () => {
+      if (row.checkpoint && !timingRescue(game.progress)) item.append(' ', button('从此处继续', () => {
         panel.close();
         send('rewind', { index });
       }));
@@ -748,7 +790,7 @@ byId('invite-form').onsubmit = event => {
   input.removeAttribute('aria-invalid');
   byId('invite-error').hidden = true;
   render();
-  byId(saved ? 'continue' : 'new').focus();
+  byId(byId('echo-resume').hidden ? 'echo-new' : 'echo-resume').focus();
 };
 byId('new').onclick = () => {
   if (!accessGranted) return;
@@ -868,3 +910,5 @@ stage.addEventListener('keydown', event => {
 initializeSession();
 render();
 loadGameImages();
+
+installTide(() => accessGranted);

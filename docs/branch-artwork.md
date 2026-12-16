@@ -20,7 +20,7 @@
 | 核对位置 | 画面与显示时机 |
 | --- | --- |
 | 小莉和汽水 | 清醒线后门没有罐子，转到[调音箱侧袋](../assets/mixer-pocket.jpg)后才出现汽水。对照[未开封的送检罐](../assets/lab-sealed.jpg)与[冰箱线的饮料](../assets/lab-drinks.jpg)。 |
-| 车边经过 | 同蛋仔谈话后对应[小莉单独到车旁](../assets/lot-alone.jpg)和[坠崖搜寻](../assets/mountain-search.jpg)。同小柔谈话后对应[两人在车旁相遇](../assets/lot-meeting.jpg)和[威利被捕](../assets/willy-custody.jpg)。 |
+| 车边经过 | 搬器材和剧情图只展示卸货，蛋仔作证时保留后门现场。首次展示车边画面是在「核对车边录像」时。同蛋仔谈话后对应[小莉单独到车旁](../assets/lot-alone.jpg)和[坠崖搜寻](../assets/mountain-search.jpg)。同小柔谈话后对应[两人在车旁相遇](../assets/lot-meeting.jpg)和[威利被捕](../assets/willy-custody.jpg)。 |
 | 小柔的证词 | [血迹通往后门](../assets/trail-door.jpg)。救援结果决定听到[病房里的自述](../assets/bedside-locke.jpg)或[未发送的语音](../assets/voice-memo.jpg)。只在她承认摔杯时显示[楼梯上的回忆](../assets/miko-glass.jpg)。 |
 | 小莉的供述 | 初次检验显示[器材箱中的枕头](../assets/pillow-case.jpg)，复查枕套才出现[断环与指纹](../assets/pillow-cord.jpg)。[还原画面](../assets/lili-reconstruction.jpg)出现在小莉说出取枕头的经过时。 |
 | 清醒线尾声 | [两人生还](../assets/bedside-soda.jpg) · [只有小柔生还](../assets/bedside-locke.jpg) · [只有威利生还](../assets/miko-memorial.jpg) · [两人均遇难](../assets/last-load.jpg) |

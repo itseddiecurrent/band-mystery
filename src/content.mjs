@@ -239,12 +239,12 @@ export const dialogues = {
   "awake-talkAdam": [
     ["洛克", "蛋仔，返场那段你怎么又多弹了八小节？"],
     ["蛋仔", "你听出来了？我给你唱一遍。"],
-    [null, "唱完他又拉着我听了一遍录音。等他走到威利的车旁，小莉已经从前门进来了。"],
+    [null, "他唱完，我又让他把返场那段放了一遍。数到第八小节，我们俩都笑了。"],
   ],
   "awake-talkMiko": [
     ["洛克", "小柔，你手里那根是坏的。我打了个结。"],
     ["小柔", "我知道。你上次也说坏了，换个插口又能唱了。"],
-    [null, "我蹲下帮她找插头。威利的车灯亮了一下，照见小莉和蛋仔面对面站着。两个人各退了一步。"],
+    [null, "我蹲下去找线头。刚把结解开，小柔就把另一头塞进我手里，让我跟她一起绕。"],
   ],
   "awake-silver": [
     ["洛克", "他左手攥着一小块银色的东西。指甲缝里倒是干干净净。"],
@@ -279,7 +279,7 @@ export const dialogues = {
     ["洛克", "她伤得比我以为的重。得赶紧送医院……四分钟，不能再拖了。先找到屏蔽器。"],
   ],
   "awake-solo": [
-    ["蛋仔", "你拉着我听完录音，我才过去。她已经走了。我看车边的东西不对劲，没再碰。"],
+    ["蛋仔", "咱俩听完录音，我才去看威利的车。到那儿的时候，车旁一个人也没有。我看着不太对劲，就没碰。"],
     ["洛克", "你原来想干什么？"],
     ["蛋仔", "我不想让威利开走。你问我后来去哪儿了……我在楼上收东西。"],
   ],
@@ -882,4 +882,17 @@ export function lineFor(progress) {
   }
   if (id !== 'sunset' || progress.clues.includes('old-photo') || !row[1].includes('合照里我们都穿')) return row;
   return [row[0], row[1].replace('去年夏天那场演出，合照里我们都穿短袖或背心，只有你把袖口扣到了手腕。', '去年夏天那场演出，大家都穿短袖或背心，我记得只有你把袖口扣到了手腕。'), ...row.slice(2)];
+}
+
+// Older sessions store rendered Chinese history labels, even when played in English.
+const retiredCarLabels = new Map([
+  ['我蹲下帮她找插头。威利的车灯亮了一下，照见小莉和蛋仔面对面站着。两个人各退了一步。', ['awake-talkMiko', 2]],
+  ['唱完他又拉着我听了一遍录音。等他走到威利的车旁，小莉已经从前门进来了。', ['awake-talkAdam', 2]],
+  ['蛋仔：「你拉着我听完录音，我才过去。她已经走了。我看车边的东西不对劲，没再碰。」', ['awake-solo', 0]],
+]);
+export function restoreHistoryLabel(label) {
+  const cut = retiredCarLabels.get(label);
+  if (!cut) return label;
+  const [speaker, text] = dialogues[cut[0]][cut[1]];
+  return speaker ? `${speaker}：「${text}」` : text;
 }

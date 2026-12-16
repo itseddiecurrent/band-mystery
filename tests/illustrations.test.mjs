@@ -53,3 +53,13 @@ test('The pillow, glass and car reconstructions only appear on the relevant line
 });
 
 test('Evidence cards reference existing art', () => Object.values(evidenceArt).forEach(checkFrame));
+
+test('only footage and the subsequent confession show what happened beside the car', () => {
+  const cuts = [];
+  for (const [id, rows] of Object.entries(dialogues)) {
+    for (const [line, row] of rows.entries()) {
+      if (/^lot-(meeting|alone)\.png$/.test(classicArt(id, line, row[2]?.image))) cuts.push(id);
+    }
+  }
+  assert.deepEqual([...new Set(cuts)].sort(), ['awake-admitMeet', 'awake-admitSolo', 'awake-carMeet', 'awake-carSolo']);
+});

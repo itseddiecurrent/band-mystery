@@ -81,6 +81,12 @@ try {
           await act('不介意的话，这罐我拿啦！');
           await read();
           await act(solo ? '和蛋仔聊返场' : '帮小柔收线');
+          for (let line = 0; line < 3; line++) {
+            assert.match(await p.locator('#scene').getAttribute('src'), /gear-unloading\.jpg/);
+            if (process.env.SHOTS && line === 2 && saved && !solo)
+              await p.screenshot({ path: '/tmp/unloading-' + lang + '.jpg' });
+            await click('#dialogue');
+          }
         }
         await read();
         await close();
@@ -193,6 +199,7 @@ try {
         await act('去后门等待救援');
         await read();
         await hot('danzai-testimony');
+        if (!fridge) assert.match(await p.locator('#scene').getAttribute('src'), /backyard-rear-door-awake\.jpg/);
         await read();
         await act('询问警方亚瑟状况');
         await read();
@@ -220,6 +227,10 @@ try {
           await read();
           for (const name of ['复查死因与药检', '复听两路录音', '复查枕套', '核对车边录像']) {
             await act(name);
+            if (name === '核对车边录像') {
+              const file = solo ? 'lot-alone.jpg' : 'lot-meeting.jpg';
+              assert.ok((await p.locator('#scene').getAttribute('src')).includes(file));
+            }
             await read();
           }
           await click('[data-panel=solve]');

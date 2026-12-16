@@ -1,4 +1,4 @@
-import { characterProfileNames, clues, dialogues, jammerSearchRoutes, lineFor, nearbyScenes, purseHotspots, reviewGroups, scenes, sodaChoices, storyTransitions } from './content.mjs?v=party-choice-1';
+import { restoreHistoryLabel, characterProfileNames, clues, dialogues, jammerSearchRoutes, lineFor, nearbyScenes, purseHotspots, reviewGroups, scenes, sodaChoices, storyTransitions } from './content.mjs?v=party-choice-1';
 import { magnifierClues, requiresMagnifier, validLensInspection } from './magnifier.mjs?v=magnifier-clues-1';
 import { awakeReviews, canSolve } from './evidence_list.mjs';
 
@@ -679,6 +679,7 @@ export function parseSave(raw) {
     if (!validProgress(game.progress)) return null;
     if (!game.history.every(row => typeof row?.label === 'string' &&
       (!Object.hasOwn(row, 'checkpoint') || validProgress(row.checkpoint)))) return null;
+    for (const row of game.history) row.label = restoreHistoryLabel(row.label);
     for (const key of ['past', 'future']) {
       if (!Object.hasOwn(game, key)) game[key] = [];
       if (!Array.isArray(game[key]) || !game[key].every(validProgress)) return null;

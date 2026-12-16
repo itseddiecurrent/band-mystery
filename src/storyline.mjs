@@ -71,7 +71,7 @@ const shared = id => storylineNodes.find(node => node.id === id);
 const awakeRows = [
   [awakeChapter('gear', '搬运器材', 'gear-unloading', 'load')],
   [awakeChapter('talkAdam', '和蛋仔聊返场', 'gear-unloading', 'talkAdam'),
-   awakeChapter('talkMiko', '帮小柔收线', 'lot-meeting', 'talkMiko')],
+   awakeChapter('talkMiko', '帮小柔收线', 'gear-unloading', 'talkMiko')],
   [{ ...shared('hallway'), dialogueIds: ['opening-memory', ...shared('hallway').dialogueIds] }],
   [{ ...shared('body'), dialogueIds: ['discovery', 'examination', 'awake-silver'] }],
   [shared('tony')], [shared('pillow')],

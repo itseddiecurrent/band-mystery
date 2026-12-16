@@ -1,0 +1,253 @@
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import { localizedLine, t } from '../src/i18n.mjs';
+import { dialogues } from '../src/content.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const browser = await chromium.launch({
+  args: ['--enable-unsafe-swiftshader'],
+  executablePath: process.env.CHROMIUM,
+});
+try {
+  for (const lang of ['zh', 'en'])
+    for (const [solo, saved] of [
+      [null, true],
+      [true, true],
+      [true, false],
+      [false, true],
+      [false, false],
+    ]) {
+      const fridge = solo === null;
+      const ending = fridge
+        ? 'ending'
+        : saved
+          ? solo
+            ? 'onlyMiko'
+            : 'bothLive'
+          : solo
+            ? 'bothGone'
+            : 'onlyWilly';
+      const p = await browser.newPage({
+        viewport: lang === 'zh' ? { width: 1162, height: 750 } : { width: 390, height: 844 },
+      });
+      const errors = [];
+      p.on('pageerror', (e) => errors.push(e.message));
+      p.on('response', (r) => {
+        if (r.status() >= 400 && r.url().includes('/assets/')) errors.push(r.url());
+      });
+      p.setDefaultTimeout(3000);
+      const label = (s) => t(s, {}, lang);
+      const click = (sel) => p.locator(sel).first().click();
+      const act = async (s, area = '#actions') =>
+        p
+          .locator(area + ' button')
+          .filter({
+            hasText: s.startsWith('去') && label(s) === s && lang === 'en' ? label(s.slice(1)) : label(s),
+          })
+          .first()
+          .click();
+      const hot = (id) => click('[data-hotspot="' + id + '"]');
+      const close = () => click('#panel form button');
+      const read = () =>
+        p.evaluate(() => {
+          const lines = [];
+          for (let i = 0; i < 110 && !document.querySelector('#dialogue').hidden; i++) {
+            lines.push(document.querySelector('#line').textContent);
+            document.querySelector('#dialogue').click();
+          }
+          return lines;
+        });
+      const lens = async (x, y) => {
+        if ((await p.locator('#lens-toggle').getAttribute('aria-pressed')) !== 'true')
+          await click('#lens-toggle');
+        const stage = p.locator('#stage');
+        await stage.scrollIntoViewIfNeeded();
+        const b = await stage.boundingBox();
+        await p.mouse.click(b.x + (x * b.width) / 100, b.y + (y * b.height) / 100);
+      };
+      try {
+        await p.clock.install();
+        await p.goto(process.env.GAME_URL || 'http://127.0.0.1:8124/');
+        await p.selectOption('#language', lang);
+        await p.fill('#invite-code', process.env.GAME_INVITE || 'BANDMYSTERY902');
+        await click('#invite-submit');
+        await click('#new');
+        assert.equal(await p.locator('#timeline').innerText(), label('凌晨 · 楼上'));
+        if (process.env.SHOTS && fridge) await p.screenshot({ path: '/tmp/waking-' + lang + '.jpg' });
+        await read();
+        assert.equal(await p.locator('#timeline').innerText(), label('昨晚 · 庆功宴'));
+        assert.equal(await p.locator('#actions button').count(), 2);
+        if (fridge) await act('我去冰箱再拿一罐。');
+        else {
+          await act('不介意的话，这罐我拿啦！');
+          await read();
+          await act(solo ? '和蛋仔聊返场' : '帮小柔收线');
+        }
+        await read();
+        await close();
+        await hot('phone');
+        await read();
+        await act('打开手电筒', '#panel-body');
+        await lens(30, 66);
+        await close();
+        await click('#lens-toggle');
+        await hot('stairs');
+        await read();
+        await close();
+        await hot('body');
+        await read();
+        await lens(65, 25);
+        await read();
+        if (fridge) await close();
+        await act('去隔间');
+        await read();
+        await close();
+        await act('叫醒托尼');
+        await read();
+        await hot('milk');
+        await read();
+        await hot('tony-pillow');
+        await read();
+        await close();
+        await act('去后门');
+        await read();
+        await p.locator('#scene').evaluate((el) => el.decode());
+        if (process.env.SHOTS && solo && saved) await p.screenshot({ path: '/tmp/awake-' + lang + '.jpg' });
+        if (fridge) {
+          await hot('lili-testimony');
+          await read();
+          await lens(67, 42);
+          await read();
+        } else {
+          await act('查看调音箱');
+          await read();
+        }
+        if (fridge) {
+          await act('住宅地图');
+          const map = p.locator('#house-map');
+          await map.locator('canvas[data-floor="1"]').waitFor({ timeout: 10000 });
+          assert.deepEqual(
+            await map.locator('.rooms button').evaluateAll((items) => items.map((el) => el.dataset.id)),
+            ['house', 'lot'],
+          );
+          await map.getByText(label('俯瞰'), { exact: true }).click();
+          if (process.env.SHOTS) await p.screenshot({ path: '/tmp/house-' + lang + '.jpg' });
+          await map.locator('[data-id="lot"]').click();
+        } else await act('去托尼车那里看看');
+        await hot('tony-tire-tracks');
+        await act('回后院');
+        await act('去其他房间看看');
+        await act('去亚瑟、威利和蛋仔的房间');
+        await act('检查房间');
+        await act('回走廊');
+        await act('去小柔和小莉的房间');
+        await hot('miko-purse');
+        await act('打开挎包', '#panel-body');
+        for (const id of [
+          'miko-pill-box',
+          'miko-diagnosis-prescription',
+          'miko-injury-record',
+          'miko-pregnancy-test',
+        ]) {
+          await hot(id);
+          await act('返回挎包', '#panel-body');
+        }
+        await close();
+        await act('检查房间');
+        await act('回走廊');
+        await act('回后院');
+        await read();
+        if (fridge) {
+          await act('去小柔那里看看');
+          await read();
+          await hot('miko-breathing');
+          await close();
+          for (const [x, y] of [
+            [67, 39],
+            [31, 77],
+            [89, 72],
+          ]) {
+            await lens(x, y);
+            await close();
+          }
+          await act('返回屋内');
+        } else {
+          await act('屋后的空地');
+          await read();
+          await hot('miko-breathing');
+          await close();
+          await lens(84, 84);
+          await close();
+          await act('查看屋后的血迹');
+          await read();
+          await act('回屋求救');
+          await read();
+          if (!saved) await p.clock.runFor(241000);
+        }
+        await act('去客厅');
+        await hot('jammer');
+        await read();
+        await hot('disable-jammer');
+        await read();
+        await act('去后院');
+        await act('去后门等待救援');
+        await read();
+        await hot('danzai-testimony');
+        await read();
+        await act('询问警方亚瑟状况');
+        await read();
+        await act('问托尼');
+        await read();
+        await lens(55, 56);
+        await read();
+        if (fridge) {
+          await act('查看警方调查结果，随后去医院');
+          await read();
+          await act('去医院看小柔');
+          await read();
+          await act('陪小柔坐一会儿');
+          await read();
+          await act('离开医院，继续调查');
+          await read();
+          for (const name of ['复查饮料与尸检', '复查威利的车', '警方发现的内幕', '复查指甲里的黑色碎屑']) {
+            await act(name);
+            await read();
+          }
+          await click('[data-panel=solve]');
+          await act('蛋仔', '#panel-body');
+        } else {
+          await act('听取警方通报');
+          await read();
+          for (const name of ['复查死因与药检', '复听两路录音', '复查枕套', '核对车边录像']) {
+            await act(name);
+            await read();
+          }
+          await click('[data-panel=solve]');
+          await act('小莉', '#panel-body');
+        }
+        const lines = await read();
+        const id = fridge ? 'kat-miko-private' : 'awake-' + ending;
+        assert.equal(
+          lines.at(-1),
+          localizedLine({ dialogue: { id, line: dialogues[id].length - 1 }, clues: [] }, lang)[1],
+        );
+        assert.ok(await p.locator('#ending').isVisible());
+        await click('[data-panel=storyline]');
+        await p.waitForSelector('.storyline-node.current[data-story-node="' + ending + '"]');
+        assert.deepEqual(errors, []);
+        console.log(lang, ending, lines.at(-1));
+      } catch (e) {
+        console.log(
+          errors,
+          await p
+            .locator('body')
+            .innerText()
+            .then((s) => s.slice(-420)),
+        );
+        throw e;
+      } finally {
+        await p.close();
+      }
+    }
+} finally {
+  await browser.close();
+}

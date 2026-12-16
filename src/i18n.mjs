@@ -1,4 +1,4 @@
-import { english, englishDialogueOverrides } from './locales/en.mjs?v=magnifier-clues-1';
+import { english, englishDialogueOverrides } from './locales/en.mjs?v=party-2';
 import { dialogues, lineFor } from './content.mjs?v=magnifier-clues-1';
 
 export const LANGUAGE_KEY = 'band-mystery.language.v1';

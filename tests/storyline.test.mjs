@@ -1,3 +1,4 @@
+import {awakeNodes} from '../src/storyline.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { dialogues, scenes, clues, reviewGroups } from '../src/content.mjs';
@@ -46,9 +47,12 @@ test('a new game exposes only its current story node, with no locked titles or e
   assert.equal(JSON.stringify(game), before);
 });
 
-test('only the soda decision forks the route; all implemented dialogue is covered', () => {
+test('the fridge route stays linear after the soda fork and both maps cover every dialogue', () => {
   const dialogueIds = storylineNodes.flatMap(node => node.dialogueIds);
-  assert.deepEqual([...dialogueIds].sort(), Object.keys(dialogues).sort());
+  assert.deepEqual([...dialogueIds].sort(), Object.keys(dialogues).filter(id => !id.startsWith('awake-')).sort());
+  const awakeIds = awakeNodes.flatMap(node => node.dialogueIds).filter(id => id.startsWith('awake-'));
+  assert.deepEqual(awakeIds.sort(), Object.keys(dialogues).filter(id => id.startsWith('awake-')).sort());
+  for (const node of awakeNodes) assert.ok(!/\p{Script=Han}/u.test(t(node.title, {}, 'en')), node.title);
   assert.equal(new Set(storylineNodes.map(node => node.id)).size, storylineNodes.length);
   assert.equal(storylineEdges.length, storylineNodes.length - 1);
   assert.ok(storylineNodes.every(node => node.column === 0));

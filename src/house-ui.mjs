@@ -1,0 +1,125 @@
+import { scenes } from './content.mjs?v=magnifier-clues-1';
+import { spots } from './house.mjs';
+
+// The story controls where Locke can investigate. Walking is never a story decision.
+export const roomSpots = {
+  wake: 'lounge',
+  landing: 'house',
+  arthur: 'base',
+  tony: 'inn',
+  yard: 'pier',
+  'tony-car': 'lot',
+  'tony-tire-tracks': 'lot',
+  'bedroom-hall': 'house',
+  'band-bedroom': 'room',
+  'miko-lili-bedroom': 'girls',
+  cornfield: 'field',
+  fireplace: 'well',
+};
+
+const directions = {
+  ArrowUp: [0, -1, '向前走'],
+  ArrowLeft: [-1, 0, '向左走'],
+  ArrowDown: [0, 1, '向后走'],
+  ArrowRight: [1, 0, '向右走'],
+};
+const keys = { w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight' };
+let map, dialog, pins, level, toggle, pad, canvas, help;
+function element(parent, name, label = '') {
+  const el = document.createElement(name);
+  el.textContent = label;
+  parent.append(el);
+  return el;
+}
+
+function setup(t) {
+  dialog = element(document.body, 'dialog');
+  dialog.id = 'house-map';
+  canvas = element(dialog, 'canvas');
+  pins = element(dialog, 'div');
+  pins.className = 'rooms';
+  const bar = element(dialog, 'header');
+  level = element(bar, 'strong');
+  toggle = element(bar, 'button');
+  const close = element(bar, 'button', '×');
+  close.setAttribute('aria-label', t('关闭'));
+  close.onclick = () => dialog.close();
+  help = element(dialog, 'p', t('用方向键或 WASD 移动，靠近地点后点击地名。'));
+  pad = element(dialog, 'div');
+  pad.className = 'directions';
+  let timer;
+  const stop = () => clearInterval(timer);
+  dialog.onclose = stop;
+  window.addEventListener('blur', stop);
+  for (const [key, [x, z, label]] of Object.entries(directions)) {
+    const control = element(
+      pad,
+      'button',
+      { ArrowUp: '↑', ArrowLeft: '←', ArrowDown: '↓', ArrowRight: '→' }[key],
+    );
+    control.setAttribute('aria-label', t(label));
+    control.onpointerdown = (e) => {
+      stop();
+      control.setPointerCapture(e.pointerId);
+      map.step(x, z);
+      timer = setInterval(() => map.step(x, z), 50);
+    };
+    control.onlostpointercapture = stop;
+    control.onclick = (e) => {
+      if (!e.detail) map.step(x, z);
+    };
+  }
+  dialog.onkeydown = (e) => {
+    const direction = directions[keys[e.key.toLowerCase()] || e.key];
+    if (!direction || !map?.walking || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault();
+    map.step(direction[0], direction[1]);
+  };
+  toggle.onclick = () => {
+    stop();
+    map.toggle();
+    toggle.textContent = t(map.walking ? '俯瞰' : '步行');
+    pad.hidden = help.hidden = !map.walking;
+    map.draw();
+  };
+}
+
+export async function openHouse(location, routes, t) {
+  if (!dialog) setup(t);
+  dialog.setAttribute('aria-label', t('住宅地图'));
+  pins.replaceChildren();
+  for (const { destination, perform } of routes) {
+    const pin = element(pins, 'button', t(scenes[destination].label));
+    pin.dataset.id = roomSpots[destination];
+    pin.onclick = () => {
+      dialog.close();
+      perform();
+    };
+  }
+  level.textContent = t(scenes[location].label);
+  pins.classList.add('atlas');
+  toggle.hidden = pad.hidden = help.hidden = true;
+  dialog.showModal();
+  // The same destinations remain usable if the renderer is unavailable.
+  if (!map) {
+    const renderer = await import('./tide-map.mjs').catch(() => null);
+    if (!dialog.open || !renderer) return;
+    map = renderer.buildMap(canvas, pins);
+  }
+  if (!map.step) return;
+  const [x, z, upper = false] = spots[roomSpots[location]];
+  map.reset({ x, z, upper });
+  pins.classList.remove('atlas');
+  toggle.hidden = pad.hidden = help.hidden = false;
+  toggle.textContent = t('俯瞰');
+  const levels = {
+    level1: '一楼',
+    level2: '二楼',
+    stairLevel: '楼梯',
+    yardLevel: '后院',
+    frontLevel: '停车处',
+  };
+  map.focus(null, true, (id) => {
+    level.textContent = t(levels[id]);
+  });
+}

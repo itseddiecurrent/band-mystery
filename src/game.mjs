@@ -1,6 +1,6 @@
 import { characterProfileNames, clues, dialogues, jammerSearchRoutes, lineFor, nearbyScenes, purseHotspots, reviewGroups, scenes, sodaChoices, storyTransitions } from './content.mjs?v=party-choice-1';
 import { magnifierClues, requiresMagnifier, validLensInspection } from './magnifier.mjs?v=magnifier-clues-1';
-import { canSolve } from './evidence_list.mjs';
+import { awakeReviews, canSolve } from './evidence_list.mjs';
 
 export const bedrooms = ['band-bedroom', 'miko-lili-bedroom'];
 
@@ -9,12 +9,12 @@ export function canEnterCornfield(progress) {
 }
 
 export function canSearchBedrooms(progress) {
-  return progress.scene === 'yard' && progress.clues.includes('drink') && !canEnterCornfield(progress);
+  return progress.scene === 'yard' && progress.clues.includes(progress.liliAwake ? 'awake-casePocket' : 'drink') && !canEnterCornfield(progress);
 }
 
 export function visitDestinations(progress) {
   const location = progress.visiting ?? progress.scene;
-  if (progress.searchingJammer) return jammerSearchRoutes[location] ?? [];
+  if (progress.searchingJammer) return (jammerSearchRoutes[location] ?? []).filter(id => !progress.liliAwake || id !== 'cornfield');
   if (location === 'yard' && (!progress.tonyAwake || progress.scene === 'tony')) return ['tony'];
   if (progress.scene === 'tony') {
     if (location === 'tony') return ['landing', 'arthur', 'yard'];
@@ -67,7 +67,12 @@ function collect(game, id) {
   record(game, `已记录 · ${clues[id].label}`);
 }
 
+export function timingRescue(p) {
+  return Boolean(p?.liliAwake && p.searchingJammer && p.mikoSaved === undefined);
+}
+
 export function dispatch(game, action) {
+  if (timingRescue(game.progress) && ['back','rewind','forward'].includes(action.type)) return { game };
   if (action.type === 'back' || (action.type === 'forward' && game.future.length)) {
     const backward = action.type === 'back';
     const source = backward ? 'past' : 'future';
@@ -115,7 +120,8 @@ function applyAction(game, action) {
     delete progress.visiting;
     delete progress.profilesPending;
     progress.finished = false;
-    startDialogue(next, 'solve-success');
+    if (progress.liliAwake) arrive('empty', 'awake-question');
+    else startDialogue(next, 'solve-success');
     return result();
   }
 
@@ -135,7 +141,14 @@ function applyAction(game, action) {
     startDialogue(next, action.id === 'lili' ? 'party-soda-taken' : 'party-soda-fridge');
     return result();
   }
-  if (progress.sodaChoicePending || progress.partyRoutePaused) return unchanged();
+  if (progress.sodaChoicePending) return unchanged();
+  if (progress.scene === 'gear' && !progress.dialogue) {
+    if (action.type !== 'talk' || !['adam', 'miko'].includes(action.id)) return unchanged();
+    progress.gearTalk = action.id;
+    startDialogue(next, action.id === 'adam' ? 'awake-talkAdam' : 'awake-talkMiko');
+    return result();
+  }
+  const solo = progress.gearTalk === 'adam';
   if (action.type === 'advance') {
     if (!progress.dialogue) return unchanged();
     const current = progress.dialogue;
@@ -151,6 +164,37 @@ function applyAction(game, action) {
       return result();
     }
     progress.dialogue = null;
+    if (current.id.startsWith('awake-')) {
+      if (Object.hasOwn(clues, current.id) && !progress.clues.includes(current.id)) collect(next, current.id);
+      switch (current.id) {
+        case 'awake-talkAdam': case 'awake-talkMiko': arrive('party', 'opening-memory'); break;
+        case 'awake-casePocket': enter(next, 'yard'); break;
+        case 'awake-edgeReturn': progress.danzaiReturned = true; break;
+        case 'awake-urgency':
+          progress.searchingJammer = true;
+          progress.searchMs = 0;
+          enter(next, 'yard');
+          break;
+        case 'awake-solo': case 'awake-meet': startDialogue(next, 'awake-messageTime'); break;
+        case 'awake-messageTime': arrive('police', progress.mikoSaved ? 'awake-rescued' : 'awake-lost'); break;
+        case 'awake-cliff': case 'awake-custody':
+          if (progress.mikoSaved) arrive('bedside', 'awake-visitMiko');
+          else arrive('empty', 'awake-lastNote');
+          break;
+        case 'awake-visitMiko': case 'awake-lastNote': enter(next, 'findings'); break;
+        case 'awake-question': startDialogue(next, solo ? 'awake-admitSolo' : 'awake-admitMeet'); break;
+        case 'awake-admitSolo': case 'awake-admitMeet': startDialogue(next, 'awake-admit'); break;
+        case 'awake-admit':
+          if (progress.mikoSaved) arrive('bedside', solo ? 'awake-onlyMiko' : 'awake-bothLive');
+          else arrive('empty', solo ? 'awake-bothGone' : 'awake-onlyWilly');
+          break;
+        case 'awake-onlyMiko': case 'awake-bothLive': case 'awake-bothGone': case 'awake-onlyWilly':
+          progress.finished = true;
+          record(next, '剧情结束');
+          return result({ notice: '剧情结束' });
+      }
+      return result();
+    }
     if (current.id === 'opening-return') progress.profilesPending = true;
     if (current.id === 'discovery') progress.profilesPending = 'arthur-profile';
     if (current.id === 'tony-arrival') progress.profilesPending = 'tony-profile';
@@ -209,7 +253,7 @@ function applyAction(game, action) {
         next.history.push({ label: '选择饮料', checkpoint: structuredClone(progress) });
         break;
       case 'party-soda-taken':
-        progress.partyRoutePaused = true;
+        arrive('gear', 'awake-load');
         break;
       case 'party-soda-fridge':
         startDialogue(next, 'opening-memory');
@@ -266,6 +310,32 @@ function applyAction(game, action) {
     delete progress.profilesPending;
     return result();
   }
+  if (progress.liliAwake && !progress.dialogue && !progress.finished) {
+    const id = action.type;
+    if (progress.scene === 'findings') {
+      if (id !== 'review-group' || !awakeReviews(progress).includes(action.group) || progress.clues.includes(action.group)) return unchanged();
+      startDialogue(next, action.group);
+      return result();
+    }
+    if ((id === 'awake-casePocket' && progress.scene === 'awakeDoor') ||
+        (id === 'awake-trail' && progress.scene === 'edge' && !progress.clues.includes(id))) {
+      startDialogue(next, id);
+      return result();
+    }
+    if (id === 'search-jammer' && progress.scene === 'edge' && progress.clues.includes('awake-trail')) {
+      startDialogue(next, 'awake-urgency');
+      return result();
+    }
+    if (id === 'danzai-testimony' && progress.scene === 'danzai-statement') {
+      startDialogue(next, solo ? 'awake-solo' : 'awake-meet');
+      return result();
+    }
+    if (id === 'hospital' && ['group-photo','old-photo'].includes(progress.scene) && progress.clues.includes('tie-clip')) {
+      arrive('findings', solo ? 'awake-cliff' : 'awake-custody');
+      return result();
+    }
+    if (['drink','hospital','lili-testimony','hospital-followup','miko-text','continue-investigation'].includes(id)) return unchanged();
+  }
   if (action.type === 'hospital-followup') {
     if (progress.dialogue || progress.scene !== 'hospital' || progress.hospitalFollowupDone) return unchanged();
     startDialogue(next, 'hospital-followup');
@@ -293,6 +363,7 @@ function applyAction(game, action) {
       return result();
     }
     if (action.type === 'jammer' && progress.scene === 'fireplace' && !progress.jammer) {
+      if (timingRescue(progress)) progress.mikoSaved = progress.searchMs < 240000;
       startDialogue(next, 'jammer');
       return result();
     }
@@ -354,6 +425,11 @@ function applyAction(game, action) {
   const revisitingArthur = progress.scene === 'tony' && progress.visiting === 'arthur';
   if (action.type === 'hand' &&
       (revisitingArthur || (progress.scene === 'arthur' && !progress.visiting))) {
+    if (progress.liliAwake) {
+      if (progress.clues.includes('awake-silver')) return unchanged({ panel: 'awake-silver' });
+      startDialogue(next, 'awake-silver');
+      return result();
+    }
     if (progress.clues.includes('hand')) return unchanged({ panel: 'hand' });
     return recordClue('hand', { panel: 'hand' });
   }
@@ -399,7 +475,7 @@ function applyAction(game, action) {
       return result();
     case 'tony':
       if (progress.scene !== 'arthur') break;
-      if (!progress.examined || !progress.clues.includes('hand')) return visit('tony');
+      if (!progress.examined || !progress.clues.includes(progress.liliAwake ? 'awake-silver' : 'hand')) return visit('tony');
       arrive('tony', 'tony-arrival');
       return result();
     case 'wake-tony':
@@ -415,7 +491,8 @@ function applyAction(game, action) {
     case 'backdoor':
       if (progress.scene !== 'tony') break;
       if (!progress.clues.includes('milk')) return visit('yard');
-      startDialogue(next, 'backdoor');
+      if (progress.liliAwake) arrive('awakeDoor', 'awake-doorAwake');
+      else startDialogue(next, 'backdoor');
       return result();
     case 'lili-testimony':
       if (progress.scene !== 'lili') break;
@@ -476,18 +553,19 @@ function applyAction(game, action) {
       if (canSearchBedrooms(progress) && progress.sawTireTracks === true &&
           bedrooms.every(scene => progress.searchedBedrooms?.includes(scene)) &&
           purseHotspots.every(({ id }) => progress.clues.includes(id))) {
-        startDialogue(next, 'danzai-return');
+        startDialogue(next, progress.liliAwake ? 'awake-edgeReturn' : 'danzai-return');
       }
       return result();
     case 'cornfield':
       if (progress.scene !== 'yard' || !canEnterCornfield(progress)) break;
-      arrive('cornfield', 'cornfield');
+      if (progress.liliAwake) arrive('edge', 'awake-edgeFind');
+      else arrive('cornfield', 'cornfield');
       return result();
     case 'miko-knife':
     case 'miko-wrist':
     case 'miko-breathing':
     case 'miko-missing-shoe':
-      if (progress.scene !== 'cornfield') break;
+      if (progress.scene !== 'cornfield' && !(progress.scene === 'edge' && scenes.edge.hotspots.some(h => h.id === action.type))) break;
       if (progress.clues.includes(action.type)) return unchanged({ panel: action.type });
       collect(next, action.type);
       return result({ panel: action.type });
@@ -495,6 +573,7 @@ function applyAction(game, action) {
       break;
     case 'jammer':
       if (progress.scene !== 'fireplace' || progress.jammer) break;
+      if (timingRescue(progress)) progress.mikoSaved = progress.searchMs < 240000;
       startDialogue(next, 'jammer');
       return result();
     case 'disable-jammer':
@@ -550,6 +629,9 @@ function applyAction(game, action) {
 
 function validProgress(progress) {
   if (!progress || !Object.hasOwn(scenes, progress.scene) ||
+      (progress.gearTalk !== undefined && (!progress.liliAwake || !['adam','miko'].includes(progress.gearTalk))) ||
+      (progress.searchMs !== undefined && (!Number.isFinite(progress.searchMs) || progress.searchMs < 0)) ||
+      (progress.mikoSaved !== undefined && typeof progress.mikoSaved !== 'boolean') ||
       (progress.sodaChoice !== undefined && !sodaChoices.some(choice => choice.id === progress.sodaChoice)) ||
       ['sodaChoicePending', 'partyRoutePaused', 'liliAwake'].some(key => progress[key] !== undefined && typeof progress[key] !== 'boolean') ||
       (progress.sodaChoice !== undefined && progress.liliAwake !== (progress.sodaChoice === 'lili')) ||
@@ -612,6 +694,11 @@ export function parseSave(raw) {
     }
     const steps = [...timeline, ...game.history.map(row => row.checkpoint)];
     for (const progress of steps) {
+      if (progress?.partyRoutePaused) {
+        delete progress.partyRoutePaused;
+        progress.scene = 'gear';
+        progress.dialogue = { id: 'awake-load', line: 0 };
+      }
       // Old saves may already be in the living room or scouting its backyard.
       if (progress?.scene === 'fireplace') {
         progress.searchingJammer ??= true;

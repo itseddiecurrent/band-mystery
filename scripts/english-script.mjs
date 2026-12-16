@@ -112,6 +112,9 @@ export function compileEnglishScript(document, content) {
       assign(variant[1], alternate);
     }
   }
+  const routeVariants = referenceEntries(references.get('ROUTE VARIANTS') ?? '');
+  requireThat(routeVariants.has('danzai-return-awake'), 'missing awake-route return narration');
+  assign(content.liliAwakeReturnNarration, routeVariants.get('danzai-return-awake').text);
   const drinkChoices = referenceEntries(references.get('PARTY CHOICES') ?? '');
   requireThat(drinkChoices.size === content.sodaChoices.length, 'party choice coverage changed');
   for (const choice of content.sodaChoices) {

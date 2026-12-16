@@ -54,7 +54,7 @@ const mainNodes = implementedNodes.filter(node => !detailParents[node.id]).map((
 });
 const sodaFork = [
   { id: 'soda-lili', row: 3, column: 0, lane: 'upper', title: sodaChoices[0].label,
-    dialogueIds: ['party-soda-taken'], details: [], choiceId: 'lili', paused: true, thumbnail: 'party-soda-closeup.jpg', chapter: 0 },
+    dialogueIds: ['party-soda-taken'], details: [], choiceId: 'lili', thumbnail: 'party-soda-closeup.jpg', chapter: 0 },
   { id: 'soda-fridge', row: 3, column: 0, lane: 'lower', title: sodaChoices[1].label,
     dialogueIds: ['party-soda-fridge', 'opening-memory'], details: [], choiceId: 'fridge', thumbnail: 'party-locke-lili-couch.jpg', chapter: 0 },
 ];
@@ -62,6 +62,53 @@ export const storylineNodes = mainNodes.flatMap(node => node.id === 'party' ? [n
   [{ ...node, row: node.row >= 3 ? node.row + 1 : node.row }]);
 export const storylineEdges = mainNodes.slice(1).flatMap((node, index) => node.id === 'hallway' ?
   [['party', 'soda-lili'], ['party', 'soda-fridge'], ['soda-fridge', 'hallway']] : [[mainNodes[index].id, node.id]]);
+
+// The two investigations share the opening, but different evidence and endings.
+const awakeChapter = (id, title, image, ...ids) => ({
+  id, title, thumbnail: image + '.jpg', dialogueIds: ids.map(key => 'awake-' + key), details: [], column: 0,
+});
+const shared = id => storylineNodes.find(node => node.id === id);
+const awakeRows = [
+  [awakeChapter('gear', '搬运器材', 'gear-unloading', 'load')],
+  [awakeChapter('talkAdam', '和蛋仔聊返场', 'gear-unloading', 'talkAdam'),
+   awakeChapter('talkMiko', '帮小柔收线', 'lot-meeting', 'talkMiko')],
+  [{ ...shared('hallway'), dialogueIds: ['opening-memory', ...shared('hallway').dialogueIds] }],
+  [{ ...shared('body'), dialogueIds: ['discovery', 'examination', 'awake-silver'] }],
+  [shared('tony')], [shared('pillow')],
+  [awakeChapter('backyard', '清醒的小莉', 'lili-awake-encounter', 'doorAwake', 'casePocket')],
+  [shared('search')],
+  [awakeChapter('rescue', '屋后求救', 'miko-behind-house', 'edgeReturn', 'edgeFind', 'trail', 'urgency')],
+  [shared('jammer-search')], [shared('signal')],
+  [{...awakeChapter('witness', '核对消息时间', 'backyard-rear-door-awake', 'solo', 'meet', 'messageTime'),
+    dialogueIds: ['danzai-arrival', 'awake-solo', 'awake-meet', 'awake-messageTime']}],
+  [awakeChapter('rescued', '等待救护车', 'ambulance', 'rescued'),
+   awakeChapter('lost', '等待救护车', 'kate-call', 'lost')],
+  [{ ...shared('police'), dialogueIds: ['inspect-clip', 'ask-tony-photo'] }], [shared('photo')],
+  [awakeChapter('cliff', '山路事故', 'mountain-search', 'cliff'),
+   awakeChapter('custody', '警方扣押的手机', 'willy-custody', 'custody')],
+  [awakeChapter('visitMiko', '病床旁的谈话', 'bedside-locke', 'visitMiko'),
+   awakeChapter('lastNote', '未发送的语音', 'voice-memo', 'lastNote')],
+  [awakeChapter('findings', '核对案卷', 'twin-tracks', 'lab', 'tracks', 'seam', 'carSolo', 'carMeet')],
+  [awakeChapter('question', '询问小莉', 'lili-question', 'question', 'admitSolo', 'admitMeet', 'admit')],
+  [awakeChapter('onlyMiko', '窗边的椅子', 'bedside-locke', 'onlyMiko'),
+   awakeChapter('bothLive', '一罐新汽水', 'bedside-soda', 'bothLive'),
+   awakeChapter('bothGone', '最后一趟器材', 'last-load', 'bothGone'),
+   awakeChapter('onlyWilly', '追悼会后', 'miko-memorial', 'onlyWilly')],
+];
+export const awakeNodes = [
+  ...storylineNodes.filter(node => node.row <= 3).map(node => node.id === 'soda-fridge'
+    ? {...node, dialogueIds: ['party-soda-fridge']} : node),
+  ...awakeRows.flatMap((row, i) => row.map((node, j) => ({
+    ...node, row: i + 4, chapter: Math.min(5, 1 + Math.floor(i / 4)),
+    lane: row.length === 4 ? 'end' + j : row.length === 2 ? ['upper','lower'][j] : null,
+    ending: row.length === 4,
+  }))),
+];
+const awakeEdges = [['wake','backstage'], ['backstage','party'], ['party','soda-lili'], ['party','soda-fridge']];
+for (const [i, row] of awakeRows.entries()) {
+  const previous = i ? awakeRows[i - 1] : [shared('soda-lili')];
+  for (const from of previous) for (const to of row) awakeEdges.push([from.id, to.id]);
+}
 
 const chapterStarts = [0, 4, 8, 12, 16, 20];
 export const storylineChapters = ['序幕', '发现', '搜查', '警方调查', '证词', '余波'];
@@ -71,7 +118,7 @@ const thumbnails = [
   'band-shared-bedroom.jpg', 'miko-cornfield.jpg', 'living-room-fireplace.jpg', 'fireplace-jammer-closeup.jpg',
   'backyard-rear-door.jpg', 'police-staircase-cordon.jpg', 'band-group-photo.jpg', 'willy-wall-crash.jpg',
   'hospital-visit.jpg', 'upstairs-hallway.jpg', 'police-staircase-cordon.jpg', 'rehearsal-confrontation.jpg',
-  'rehearsal-confrontation.jpg', 'staircase-final-reconstruction.jpg', 'rehearsal-confrontation.jpg',
+  'rehearsal-confrontation.jpg', 'staircase-final-reconstruction.jpg', 'adam-custody.jpg',
   'hilltop-sunset.jpg', 'hospital-kat-miko.jpg', 'hilltop-sunset.jpg',
 ];
 
@@ -120,15 +167,25 @@ const reached = (node, facts) => node.dialogueIds.some(id => facts.dialogues.has
   (node.flag && facts.flags.has(node.flag)) || (node.ending && facts.finished);
 
 function currentId(progress) {
-  if (progress.finished) return 'ending';
+  if (progress.finished) {
+    if (!progress.liliAwake) return 'ending';
+    if (progress.mikoSaved) return progress.gearTalk === 'adam' ? 'onlyMiko' : 'bothLive';
+    return progress.gearTalk === 'adam' ? 'bothGone' : 'onlyWilly';
+  }
   if (progress.scene === 'party' && progress.partyRoutePaused) return 'soda-lili';
   const dialogue = progress.dialogue?.id;
-  const exact = storylineNodes.find(node => node.dialogueIds.includes(dialogue));
+  const exact = (progress.liliAwake ? awakeNodes : storylineNodes).find(node => node.dialogueIds.includes(dialogue));
   if (exact) return exact.id;
   const location = progress.visiting ?? progress.scene;
   if (progress.searchingJammer) {
     if (progress.policeCalled) return 'signal';
     return progress.jammer === 'found' ? 'signal' : 'jammer-search';
+  }
+  if (progress.liliAwake) {
+    if (location === 'yard') return progress.danzaiReturned ? 'rescue' : 'search';
+    if (location === 'awakeDoor') return 'backyard';
+    if (location === 'edge') return 'rescue';
+    if (location === 'gear' || location === 'findings') return location;
   }
   if (location === 'yard') return progress.danzaiReturned ? 'rescue' : progress.clues.includes('drink') ? 'search' : 'backyard';
   const ids = { party: 'party', wake: 'hallway', landing: 'hallway', arthur: 'body', tony: 'tony', 'tony-memory': 'pillow',
@@ -145,8 +202,9 @@ export function storylineFor(game) {
   const present = factsFrom(game, false);
   const location = currentId(game.progress);
   const active = detailParents[location] ?? location;
-  const nodes = storylineNodes.map(node => {
-    const unlocked = Boolean((node.choiceId && known.sodaChoices.has(node.choiceId)) || reached(node, known) || node.details.some(detail => reached(detail, known)) || node.id === active);
+  const awake = game.progress.liliAwake;
+  const nodes = (awake ? awakeNodes : storylineNodes).map(node => {
+    const unlocked = Boolean((node.choiceId && known.sodaChoices.has(node.choiceId)) || (awake && node.ending ? node.dialogueIds.some(id => known.dialogues.has(id)) : reached(node, known)) || node.details.some(detail => reached(detail, known)) || node.id === active);
     const checkpointIndex = unlocked ? (game.history ?? []).findIndex(row => node.dialogueIds.includes(row.checkpoint?.dialogue?.id)) : -1;
     // The returned model contains no titles or descriptions for undiscovered nodes.
     return { id: node.id, row: node.row, column: node.column, lane: node.lane ?? null, unlocked, current: node.id === active,
@@ -162,6 +220,6 @@ export function storylineFor(game) {
       checkpointIndex, ending: unlocked && Boolean(node.ending) };
   });
   const byId = new Map(nodes.map(node => [node.id, node]));
-  const edges = storylineEdges.map(([from, to]) => ({ from, to, unlocked: byId.get(from).unlocked && byId.get(to).unlocked }));
+  const edges = (awake ? awakeEdges : storylineEdges).map(([from, to]) => ({ from, to, unlocked: byId.get(from).unlocked && byId.get(to).unlocked }));
   return { nodes, edges, currentId: active, unlockedCount: nodes.filter(node => node.unlocked).length };
 }

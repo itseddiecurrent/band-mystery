@@ -34,30 +34,30 @@ test('the show flashback leads to the party conversation, a clear soda insert, a
   assert.ok(game.history.some(row => row.checkpoint?.sodaChoicePending));
 });
 
-test('taking Lili’s can keeps her awake and pauses without entering the original investigation or an ending', () => {
+test('taking Lili’s can keeps her awake and opens the gear choice without entering the fridge route', () => {
   let game = step(atChoice(), 'choose-soda', { id: 'lili' });
   assert.equal(game.progress.liliAwake, true);
   game = finish(game);
-  assert.equal(game.progress.partyRoutePaused, true);
+  assert.equal(game.progress.partyRoutePaused, undefined);
   assert.equal(game.progress.finished, false);
-  assert.equal(game.progress.scene, 'party');
+  assert.equal(game.progress.scene, 'gear');
   assert.equal(game.progress.sodaChoicePending, undefined);
   assert.deepEqual(visitDestinations(game.progress), []);
   for (const action of ['advance', 'phone', 'backdoor', 'lili-testimony', 'drink', 'hospital']) assert.equal(step(game, action), game);
   assert.deepEqual(parseSave(JSON.stringify(game)), game);
   const map = storylineFor(game);
-  assert.equal(map.currentId, 'soda-lili');
+  assert.equal(map.currentId, 'gear');
   const awake = map.nodes.find(node => node.id === 'soda-lili');
   const fridge = map.nodes.find(node => node.id === 'soda-fridge');
   assert.equal(awake.chosen, true);
-  assert.equal(awake.paused, true);
+  assert.equal(awake.paused, false);
   assert.equal(fridge.unlocked, false);
   assert.equal(fridge.title, null);
   assert.equal(fridge.image, null);
   assert.ok(map.edges.some(edge => edge.from === 'party' && edge.to === 'soda-lili' && edge.unlocked));
-  assert.ok(!map.edges.some(edge => edge.from === 'soda-lili'));
+  assert.ok(map.edges.some(edge => edge.from === 'soda-lili' && edge.to === 'gear'));
   assert.equal(map.nodes.find(node => node.id === 'backyard').unlocked, false);
-  assert.equal(map.nodes.find(node => node.id === 'ending').unlocked, false);
+  assert.equal(map.nodes.filter(node => node.lane?.startsWith('end') && !node.unlocked).length, 4);
 });
 
 test('fridge choice preserves Miko’s scene and reaches the original drowsy Lili route', () => {

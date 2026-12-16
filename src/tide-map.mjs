@@ -1,3 +1,4 @@
+import { createMotion } from './house-motion.mjs';
 import * as T from './vendor/three.mjs';
 
 import {
@@ -38,13 +39,14 @@ export function buildMap(canvas, labels) {
   let seed = 17;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   function part(g, color, x, y, z, w, h, d, ry = 0, rz = 0) {
-    const k = layer.uuid + g.uuid + color;
-    if (!batches.has(k)) batches.set(k, { layer, g, color, matrices: [] });
+    // Keep the original colours, but share a draw call across colours on each floor.
+    const k = layer.uuid + g.uuid + typeof color;
+    if (!batches.has(k)) batches.set(k, { layer, g, unlit: typeof color === 'string', instances: [] });
     dummy.position.set(x, y + base, z);
     dummy.rotation.set(0, ry, rz);
     dummy.scale.set(w, h, d);
     dummy.updateMatrix();
-    batches.get(k).matrices.push(dummy.matrix.clone());
+    batches.get(k).instances.push({ matrix: dummy.matrix.clone(), color: new T.Color(color) });
   }
   const cube = (...args) => part(box, ...args);
   const wood = 0x58382c,
@@ -227,15 +229,16 @@ export function buildMap(canvas, labels) {
     cube(0xd2985b, 0, y, z + 0.14, 2.24, 0.025, 0.04);
     if (i % 2 === 0) for (let x of [-1.1, 1.1]) cube(brass, x, y + 0.42, z, 0.075, 0.85, 0.075);
   }
-  for (const { layer, g, color, matrices } of batches.values()) {
-    const material =
-      typeof color === 'string'
-        ? new T.MeshBasicMaterial({ color })
-        : new T.MeshStandardMaterial({ color, flatShading: true });
-    const mesh = new T.InstancedMesh(g, material, matrices.length);
-    matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
+  for (const { layer, g, unlit, instances } of batches.values()) {
+    const material = unlit ? new T.MeshBasicMaterial() : new T.MeshStandardMaterial({ flatShading: true });
+    const mesh = new T.InstancedMesh(g, material, instances.length);
+    instances.forEach(({ matrix, color }, i) => {
+      mesh.setMatrixAt(i, matrix);
+      mesh.setColorAt(i, color);
+    });
     layer.add(mesh);
   }
+  batches.clear();
   // Locke in his navy jacket. Keep the figure readable behind cutaway walls.
   const shadow = new T.Mesh(
     new T.CylinderGeometry(0.42, 0.42, 0.01, 20),
@@ -274,7 +277,11 @@ export function buildMap(canvas, labels) {
     place = null,
     before = true,
     stride = 0;
+  const motion = createMotion(walkStep, draw);
   function step(dx, dz, distance = 0.21) {
+    if (walkStep(dx, dz, distance)) draw();
+  }
+  function walkStep(dx, dz, distance) {
     if (place !== null) return;
     const x = dx * Math.cos(angle) + dz * Math.sin(angle),
       z = dz * Math.cos(angle) - dx * Math.sin(angle);
@@ -285,7 +292,7 @@ export function buildMap(canvas, labels) {
     stride += moved * 5;
     actor.rotation.y = Math.atan2(x, z);
     legs.forEach((leg, i) => (leg.rotation.x = (i ? 1 : -1) * 0.48 * Math.sin(stride)));
-    draw();
+    return true;
   }
   function draw() {
     const w = canvas.clientWidth,
@@ -323,7 +330,8 @@ export function buildMap(canvas, labels) {
     for (const el of labels.children) {
       const point = points[el.dataset.id];
       const [X, Z, Y] = point;
-      el.hidden = walk ? !nearby(pos, point) : Boolean(Y) !== up;
+      const hidden = walk ? !nearby(pos, point) : Boolean(Y) !== up;
+      if (el.hidden !== hidden) el.hidden = hidden;
       if (el.hidden) continue;
       const v = new T.Vector3(X, (Y ? rise : 0) + 1.45, Z).project(camera);
       const width = el.offsetWidth,
@@ -354,7 +362,8 @@ export function buildMap(canvas, labels) {
               ? 'frontLevel'
               : 'level1',
     );
-    canvas.dataset.floor = up ? '2' : '1';
+    const floor = up ? '2' : '1';
+    if (canvas.dataset.floor !== floor) canvas.dataset.floor = floor;
   }
   canvas.onpointerdown = (e) => {
     drag = [e.clientX, e.clientY, angle, pitch];
@@ -364,14 +373,14 @@ export function buildMap(canvas, labels) {
     if (!drag || place) return;
     angle = drag[2] - (e.clientX - drag[0]) * 0.006;
     pitch = Math.min(1.38, Math.max(0.78, drag[3] + (e.clientY - drag[1]) * 0.005));
-    draw();
+    motion.invalidate();
   };
   canvas.onlostpointercapture = () => (drag = null);
   canvas.onwheel = (e) => {
     zoom = Math.max(0.8, Math.min(1.45, zoom - e.deltaY * 0.001));
-    draw();
+    motion.invalidate();
   };
-  window.addEventListener('resize', draw);
+  window.addEventListener('resize', motion.invalidate);
   canvas.addEventListener('webglcontextrestored', draw);
   return {
     focus(id, intro = before, status) {
@@ -383,7 +392,9 @@ export function buildMap(canvas, labels) {
     get position() {
       return { ...pos };
     },
+    motion,
     reset(saved) {
+      motion.stop();
       pos =
         saved && Number.isFinite(saved.x) && Number.isFinite(saved.z) && passable(saved)
           ? { ...saved }

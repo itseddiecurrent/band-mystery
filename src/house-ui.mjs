@@ -36,6 +36,11 @@ function setup(t) {
   dialog = element(document.body, 'dialog');
   dialog.id = 'house-map';
   canvas = element(dialog, 'canvas');
+  // The first destination can disappear when walking mode filters distant rooms.
+  // Give the keyboard a stable target even before the player clicks the map.
+  canvas.tabIndex = 0;
+  canvas.autofocus = true;
+  canvas.setAttribute('aria-label', t('住宅地图'));
   pins = element(dialog, 'div');
   pins.className = 'rooms';
   const bar = element(dialog, 'header');
@@ -47,8 +52,10 @@ function setup(t) {
   help = element(dialog, 'p', t('用方向键或 WASD 移动，靠近地点后点击地名。'));
   pad = element(dialog, 'div');
   pad.className = 'directions';
-  let timer;
-  const stop = () => clearInterval(timer);
+  const stop = () => map?.motion?.stop();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+  });
   dialog.onclose = stop;
   window.addEventListener('blur', stop);
   for (const [key, [x, z, label]] of Object.entries(directions)) {
@@ -59,12 +66,13 @@ function setup(t) {
     );
     control.setAttribute('aria-label', t(label));
     control.onpointerdown = (e) => {
-      stop();
       control.setPointerCapture(e.pointerId);
-      map.step(x, z);
-      timer = setInterval(() => map.step(x, z), 50);
+      map.motion.press(e.pointerId, directions[key]);
     };
-    control.onlostpointercapture = stop;
+    control.onpointerup =
+      control.onpointercancel =
+      control.onlostpointercapture =
+        (e) => map.motion.release(e.pointerId);
     control.onclick = (e) => {
       if (!e.detail) map.step(x, z);
     };
@@ -73,8 +81,9 @@ function setup(t) {
     const direction = directions[keys[e.key.toLowerCase()] || e.key];
     if (!direction || !map?.walking || e.metaKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();
-    map.step(direction[0], direction[1]);
+    if (!e.repeat) map.motion.press(e.code || e.key.toLowerCase(), direction);
   };
+  dialog.onkeyup = (e) => map?.motion?.release(e.code || e.key.toLowerCase());
   toggle.onclick = () => {
     stop();
     map.toggle();
@@ -100,6 +109,7 @@ export async function openHouse(location, routes, t) {
   pins.classList.add('atlas');
   toggle.hidden = pad.hidden = help.hidden = true;
   dialog.showModal();
+  canvas.focus({ preventScroll: true });
   // The same destinations remain usable if the renderer is unavailable.
   if (!map) {
     const renderer = await import('./tide-map.mjs').catch(() => null);
@@ -120,6 +130,7 @@ export async function openHouse(location, routes, t) {
     frontLevel: '停车处',
   };
   map.focus(null, true, (id) => {
-    level.textContent = t(levels[id]);
+    const name = t(levels[id]);
+    if (level.textContent !== name) level.textContent = name;
   });
 }

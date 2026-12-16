@@ -125,6 +125,7 @@ try {
           await act('住宅地图');
           const map = p.locator('#house-map');
           await map.locator('canvas[data-floor="1"]').waitFor({ timeout: 10000 });
+          assert.ok(await map.locator('canvas:focus').count(), 'WASD must work without a click');
           assert.deepEqual(
             await map.locator('.rooms button').evaluateAll((items) => items.map((el) => el.dataset.id)),
             ['house', 'lot'],

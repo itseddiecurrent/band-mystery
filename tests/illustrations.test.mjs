@@ -63,3 +63,10 @@ test('only footage and the subsequent confession show what happened beside the c
   }
   assert.deepEqual([...new Set(cuts)].sort(), ['awake-admitMeet', 'awake-admitSolo', 'awake-carMeet', 'awake-carSolo']);
 });
+
+test('the notebook and first inspection keep the object concealed until the police reveal', () => {
+  assert.equal(classicArt('awake-silver', 0), 'arthur-right-hand.png');
+  assert.equal(evidenceArt['awake-silver'], 'arthur-right-hand');
+  for (let i = 0; i < 3; i++) assert.equal(classicArt('inspect-clip', i), 'police-staircase-cordon.png');
+  assert.equal(classicArt('inspect-clip', 3), 'willy-tie-clip.png');
+});

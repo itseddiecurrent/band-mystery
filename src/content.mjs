@@ -166,7 +166,7 @@ export const scenes = {
     hotspots: [],
   },
   'clip-detail': {
-    label: '警方取出的领带夹',
+    label: '警方现场通报',
     image: 'willy-tie-clip.png',
     hotspots: [],
   },
@@ -729,7 +729,7 @@ export const clues = {
   },
   'autopsy': {"label": "亚瑟的尸检报告", "detail": "亚瑟坠楼后仍存活过一段时间，最终死于机械性窒息。"},
   'drink-analysis': {"label": "饮料药物检验", "detail": "小莉称饮料由蛋仔递给她；警方在饮料和托尼的牛奶里检出了同一种药物。"},
-  'vehicle': {"label": "威利的车辆复检", "detail": "后轮在驶离前被人动过；托尼看见蛋仔在散场时去往停车处。小柔提前告诉过蛋仔威利会来。"},
+  'vehicle': {"label": "威利的车辆复检", "detail": "威利开车离开前，车就被人动过。托尼说，散场时他看见好几个人从侧门出去搬东西，门外就是停车处。"},
   'extortion': {"label": "勒索案记录", "detail": "三人共同实施黑客勒索。IP 泄露后，威利和亚瑟整理的材料只留下蛋仔经手的部分。"},
   'feather': {"label": "指甲里的黑羽", "detail": "亚瑟左手指甲缝的残屑经检验为黑色羽毛。"},
 
@@ -891,6 +891,8 @@ const retiredCarLabels = new Map([
   ['蛋仔：「你拉着我听完录音，我才过去。她已经走了。我看车边的东西不对劲，没再碰。」', ['awake-solo', 0]],
 ]);
 export function restoreHistoryLabel(label) {
+  if (label.endsWith('警方取出的领带夹'))
+    return label.replace(/警方取出的领带夹$/, scenes['clip-detail'].label);
   const cut = retiredCarLabels.get(label);
   if (!cut) return label;
   const [speaker, text] = dialogues[cut[0]][cut[1]];

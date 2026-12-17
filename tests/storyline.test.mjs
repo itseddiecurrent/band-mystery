@@ -159,3 +159,62 @@ test('revealed thumbnails reference shipped assets and locked nodes never expose
     assert.ok(node.chapter >= 0 && node.chapter < 6);
   }
 });
+
+test('scouting before discovery never unlocks a later chapter on either route', () => {
+  for (const liliAwake of [false, true]) {
+    for (const [scene, visiting, hidden] of [
+      ['landing', 'arthur', 'body'], ['arthur', 'tony', 'tony'], ['tony', 'yard', 'backyard'],
+    ]) {
+      const game = newGame();
+      Object.assign(game.progress, { scene, visiting, dialogue: null, liliAwake });
+      game.history.push({ label: '前往 · ' + scenes[visiting].label });
+      assert.equal(nodeAt(game, hidden).unlocked, false);
+      assert.equal(nodeAt(game, 'search').unlocked, false);
+    }
+  }
+});
+
+test('the two calls have identical chart information until the doctor speaks', () => {
+  const charts = [];
+  for (const outcome of ['rescued', 'lost']) {
+    const game = newGame();
+    const id = 'awake-' + outcome;
+    Object.assign(game.progress, { liliAwake: true, scene: 'police', dialogue: { id, line: 0 } });
+    game.history.push({ checkpoint: structuredClone(game.progress), label: '对话 · 楼梯口' },
+      { label: dialogues[id][0][1] });
+    charts.push(storylineFor(game));
+    assert.equal(nodeAt(game, outcome).unlocked, false);
+    const reply = step(game, 'advance');
+    assert.equal(nodeAt(reply, outcome).current, true);
+    assert.equal(nodeAt(reply, outcome).unlocked, true);
+  }
+  assert.deepEqual(charts[0], charts[1]);
+});
+
+test('chart thumbnails follow the discovery, including optional report order', () => {
+  for (const [liliAwake, scene, id, later, image] of [
+    [false, 'tony', 'backdoor', 'lili-discovery', 'lili-backdoor.jpg'],
+    [false, 'yard', 'danzai-return', 'cornfield', 'miko-cornfield.jpg'],
+    [true, 'yard', 'awake-edgeReturn', 'awake-edgeFind', 'miko-behind-house.jpg'],
+    [true, 'findings', 'awake-lab', 'awake-tracks', 'twin-tracks.jpg'],
+  ]) {
+    const game = newGame();
+    Object.assign(game.progress, { liliAwake, scene, dialogue: { id, line: 0 } });
+    const chapter = storylineFor(game).currentId;
+    assert.notEqual(nodeAt(game, chapter).image, image);
+    game.progress.dialogue.id = later;
+    assert.equal(nodeAt(game, chapter).image, image);
+  }
+});
+
+test('older saves keep the police checkpoint without naming the unseen evidence', () => {
+  const game = newGame();
+  Object.assign(game.progress, { scene: 'clip-detail', dialogue: { id: 'inspect-clip', line: 0 } });
+  game.history.push({ label: '警方取出的领带夹' },
+    { label: '对话 · 警方取出的领带夹', checkpoint: structuredClone(game.progress) },
+    { label: '从此处继续 · 警方取出的领带夹' });
+  const saved = parseSave(JSON.stringify(game));
+  assert.deepEqual(saved.history.slice(-3).map(row => row.label),
+    ['警方现场通报', '对话 · 警方现场通报', '从此处继续 · 警方现场通报']);
+  assert.deepEqual(saved.history.at(-2).checkpoint.dialogue, game.progress.dialogue);
+});

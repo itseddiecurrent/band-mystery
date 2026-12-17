@@ -16,7 +16,7 @@ export const classicCuts = {
   'awake-load': 'gear-unloading',
   'awake-talkAdam': 'gear-unloading',
   'awake-talkMiko': 'gear-unloading',
-  'awake-silver': 'silver-hand',
+  'awake-silver': 'arthur-right-hand',
   'awake-doorAwake': 'lili-awake-encounter',
   'awake-casePocket': ['mixer-pocket', 'mixer-pocket', 'mixer-pocket', 'tony-suv-broken-rear-window'],
   'awake-edgeReturn': 'adam-return',
@@ -122,7 +122,7 @@ export const seriousPortraits = {
 };
 
 export const evidenceArt = {
-  'awake-silver': 'silver-hand',
+  'awake-silver': 'arthur-right-hand',
   'awake-doorAwake': 'lili-awake-encounter',
   'awake-casePocket': 'mixer-pocket',
   'awake-trail': 'trail-door',

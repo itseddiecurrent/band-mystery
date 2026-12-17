@@ -380,7 +380,9 @@ function render() {
   timeline.textContent = chapter ? t(chapter) : '';
   const hospitalMemory = dialogue?.id === 'miko-memory';
   const jammerCloseup = location === 'fireplace' && !progress.visiting && !dialogue && progress.jammer === 'found';
-  const scene = jammerCloseup ? scenes.fireplace.closeup : scenes[location];
+  // Before discovery the stair preview is still looking down from the landing.
+  const stairPreview = progress.scene === 'landing' && location === 'arthur';
+  const scene = stairPreview ? scenes.landing : jammerCloseup ? scenes.fireplace.closeup : scenes[location];
   byId('back').disabled = !game.past.length || timingRescue(progress);
   byId('forward').disabled = !dialogue && !game.future.length;
   const currentLine = dialogue ? localizedLine(progress) : null;

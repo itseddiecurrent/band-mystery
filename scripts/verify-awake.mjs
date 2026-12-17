@@ -93,6 +93,13 @@ try {
         await hot('phone');
         await read();
         await act('打开手电筒', '#panel-body');
+        await hot('stairs');
+        assert.match(await p.locator('#scene').getAttribute('src'), /upstairs-hallway\.jpg/);
+        await click('[data-panel=storyline]');
+        assert.equal(await p.locator('[data-story-node=body] img').count(), 0);
+        assert.ok(await p.locator('[data-story-node=body]').isDisabled());
+        await close();
+        await click('#back');
         await lens(30, 66);
         await close();
         await click('#lens-toggle');
@@ -102,6 +109,7 @@ try {
         await hot('body');
         await read();
         await lens(65, 25);
+        assert.match(await p.locator(fridge ? '#panel-body img' : '#scene').getAttribute('src'), /arthur-right-hand\.jpg/);
         await read();
         if (fridge) await close();
         await act('去隔间');
@@ -115,6 +123,11 @@ try {
         await read();
         await close();
         await act('去后门');
+        if (fridge) {
+          await click('[data-panel=storyline]');
+          assert.match(await p.locator('[data-story-node=backyard] img').getAttribute('src'), /backyard-rear-door\.jpg/);
+          await close();
+        }
         await read();
         await p.locator('#scene').evaluate((el) => el.decode());
         if (process.env.SHOTS && solo && saved) await p.screenshot({ path: '/tmp/awake-' + lang + '.jpg' });
@@ -162,6 +175,13 @@ try {
         await act('检查房间');
         await act('回走廊');
         await act('回后院');
+        await click('[data-panel=storyline]');
+        const report = p.locator('[data-story-node=rescue]');
+        assert.equal(await report.locator('strong').innerText(), label('后院'));
+        assert.match(await report.locator('img').getAttribute('src'), fridge ? /backyard-rear-door\.jpg/ : /adam-return\.jpg/);
+        await report.locator('img').evaluate(img => img.decode());
+        if (process.env.SHOTS && saved && !solo) await p.screenshot({ path: '/tmp/report-' + ending + '-' + lang + '.jpg' });
+        await close();
         await read();
         if (fridge) {
           await act('去小柔那里看看');
@@ -202,6 +222,11 @@ try {
         if (!fridge) assert.match(await p.locator('#scene').getAttribute('src'), /backyard-rear-door-awake\.jpg/);
         await read();
         await act('询问警方亚瑟状况');
+        await click('[data-panel=history]');
+        const history = await p.locator('#panel-body').innerText();
+        assert.ok(history.includes(label('警方现场通报')));
+        assert.doesNotMatch(history, /领带夹|tie clip/i);
+        await close();
         await read();
         await act('问托尼');
         await read();
@@ -220,6 +245,11 @@ try {
             await act(name);
             await read();
           }
+          await click('[data-panel=clues]');
+          await act('威利的车辆复检', '#panel-body');
+          assert.doesNotMatch(await p.locator('#panel-body').innerText(), /蛋仔|Adam/);
+          if (process.env.SHOTS) await p.screenshot({ path: '/tmp/vehicle-' + lang + '.jpg' });
+          await close();
           await click('[data-panel=solve]');
           await act('蛋仔', '#panel-body');
         } else {

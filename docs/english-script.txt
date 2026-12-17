@@ -1259,7 +1259,7 @@ Drug tests on the drinks [drink-analysis]
 Lili says Adam handed her the drink. Tests found the same drug in it and Tony's milk.
 
 Second inspection of Willy's car [vehicle]
-Someone tampered with a rear wheel before he drove away. Tony saw Adam head toward the cars after the show. Miko had told Adam Willy would be there.
+Someone tampered with the car before Willy drove away. Tony saw several people carrying gear out the side door after the show. The cars were parked just outside.
 
 Extortion records [extortion]
 All three were hacking and extorting companies. After the IP leak, Willy and Arthur kept records of Adam's part and left out several jobs all three had done.

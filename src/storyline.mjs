@@ -122,8 +122,13 @@ const thumbnails = [
   'hilltop-sunset.jpg', 'hospital-kat-miko.jpg', 'hilltop-sunset.jpg',
 ];
 
+// The two calls share a setup. Even the lane on the chart gives away the
+// result, so the fork opens only when the doctor speaks.
+const pendingCall = dialogue => dialogue?.line === 0 &&
+  ['awake-rescued', 'awake-lost'].includes(dialogue.id);
 const dialogueLabels = new Map();
 for (const [id, rows] of Object.entries(dialogues)) rows.forEach(([speaker, text], line) => {
+  if (pendingCall({ id, line })) return;
   for (const clueIds of [[], ['old-photo']]) {
     const variant = lineFor({ dialogue: { id, line }, clues: clueIds })[1];
     const label = speaker ? `${speaker}：「${variant}」` : variant;
@@ -139,7 +144,7 @@ function factsFrom(game, includeArchive = true) {
   const facts = { dialogues: new Set(), scenes: new Set(), clues: new Set(), flags: new Set(), finished: false, sodaChoices: new Set() };
   for (const state of states) {
     if (!state) continue;
-    if (state.dialogue) facts.dialogues.add(state.dialogue.id);
+    if (state.dialogue && !pendingCall(state.dialogue)) facts.dialogues.add(state.dialogue.id);
     facts.scenes.add(state.visiting ?? state.scene);
     for (const id of state.clues ?? []) facts.clues.add(id);
     for (const id of state.reviewedGroups ?? []) facts.dialogues.add(id);
@@ -173,6 +178,10 @@ function currentId(progress) {
     return progress.gearTalk === 'adam' ? 'bothGone' : 'onlyWilly';
   }
   if (progress.scene === 'party' && progress.partyRoutePaused) return 'soda-lili';
+  if (pendingCall(progress.dialogue)) return 'witness';
+  // Scouting a location does not advance the chapter taking place there.
+  if (progress.visiting && !progress.searchingJammer && !progress.dialogue)
+    return currentId({ ...progress, visiting: undefined });
   const dialogue = progress.dialogue?.id;
   const exact = (progress.liliAwake ? awakeNodes : storylineNodes).find(node => node.dialogueIds.includes(dialogue));
   if (exact) return exact.id;
@@ -197,6 +206,39 @@ function currentId(progress) {
   return ids[location] ?? null;
 }
 
+// Some chapters start with a report before Locke sees the scene himself.
+function preview(node, known, awake) {
+  const original = node.thumbnail ?? thumbnails[node.thumbnailIndex];
+  const frame = (image, title = node.title) => ({ image, title });
+  switch (node.id) {
+    case 'backyard':
+      if (!awake && !known.dialogues.has('lili-discovery') && !known.scenes.has('lili'))
+        return frame('backyard-rear-door.jpg');
+      break;
+    case 'rescue':
+      if (!known.scenes.has(awake ? 'edge' : 'cornfield') &&
+          !known.dialogues.has(awake ? 'awake-edgeFind' : 'cornfield'))
+        return frame(awake ? 'adam-return.jpg' : 'backyard-rear-door.jpg', scenes.yard.label);
+      break;
+    case 'hospital':
+      if (!known.dialogues.has('hospital-followup')) return frame('hospital-waiting.jpg');
+      break;
+    case 'search':
+      if (!known.scenes.has('band-bedroom')) return frame('upstairs-hallway.jpg');
+      break;
+    case 'findings':
+      if (!known.dialogues.has('awake-tracks')) return frame('police-staircase-cordon.jpg');
+      break;
+    case 'reconstruction':
+      if (!known.dialogues.has('arrest')) return frame('upstairs-hallway.jpg');
+      break;
+    case 'bothLive':
+      if (!known.finished) return frame('bedside-locke.jpg', scenes.bedside.label);
+      break;
+  }
+  return frame(original);
+}
+
 export function storylineFor(game) {
   const known = factsFrom(game);
   const present = factsFrom(game, false);
@@ -208,7 +250,7 @@ export function storylineFor(game) {
     const checkpointIndex = unlocked ? (game.history ?? []).findIndex(row => node.dialogueIds.includes(row.checkpoint?.dialogue?.id)) : -1;
     // The returned model contains no titles or descriptions for undiscovered nodes.
     return { id: node.id, row: node.row, column: node.column, lane: node.lane ?? null, unlocked, current: node.id === active,
-      title: unlocked ? node.title : null, image: unlocked ? (node.thumbnail ?? thumbnails[node.thumbnailIndex]) : null,
+      ...(unlocked ? preview(node, known, awake) : { title: null, image: null }),
       chapter: node.chapter ?? chapterStarts.findLastIndex(start => node.thumbnailIndex >= start), optional: unlocked && Boolean(node.optional),
       choice: unlocked && Boolean(node.choiceId), paused: unlocked && Boolean(node.paused),
       chosen: Boolean(node.choiceId ? present.sodaChoices.has(node.choiceId) : node.optional && node.clueIds?.some(id => present.clues.has(id))), review: unlocked && Boolean(node.review),

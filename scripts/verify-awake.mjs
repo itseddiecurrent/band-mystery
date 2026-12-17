@@ -45,6 +45,18 @@ try {
           })
           .first()
           .click();
+      // Deterministic short taps through the real map keyboard handler.
+      const walk = async (...steps) => {
+        await act('住宅地图');
+        const map = p.locator('#house-map');
+        await map.locator('canvas[data-floor]').waitFor({ timeout: 10000 });
+        await map.evaluate((el, steps) => {
+          for (const [key, count] of steps) for (let i = 0; i < count; i++)
+            for (const type of ['keydown', 'keyup'])
+              el.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true }));
+        }, steps);
+        await map.waitFor({ state: 'hidden' });
+      };
       const hot = (id) => click('[data-hotspot="' + id + '"]');
       const close = () => click('#panel form button');
       const read = () =>
@@ -103,7 +115,8 @@ try {
         await lens(30, 66);
         await close();
         await click('#lens-toggle');
-        await hot('stairs');
+        if (fridge) await walk(['s', 90]);
+        else await hot('stairs');
         await read();
         await close();
         await hot('body');
@@ -112,17 +125,24 @@ try {
         assert.match(await p.locator(fridge ? '#panel-body img' : '#scene').getAttribute('src'), /arthur-right-hand\.jpg/);
         await read();
         if (fridge) await close();
-        await act('去隔间');
+        const walking = fridge || (solo && saved);
+        if (walking) await walk(['d', 28], ['w', 62], ['d', 22]);
+        else await act('去隔间');
         await read();
         await close();
-        await act('叫醒托尼');
+        if (walking) {
+          await p.locator('#dialogue').waitFor();
+          assert.equal(await p.locator('#line').innerText(), label(dialogues['wake-tony'][0][1]));
+          if (process.env.SHOTS) await p.screenshot({ path: '/tmp/entry-tony-' + lang + '.jpg' });
+        } else await act('叫醒托尼');
         await read();
         await hot('milk');
         await read();
         await hot('tony-pillow');
         await read();
         await close();
-        await act('去后门');
+        if (walking) await walk(['s', 14], ['a', 50], ['w', 34], ['a', 71], ['w', 34]);
+        else await act('去后门');
         if (fridge) {
           await click('[data-panel=storyline]');
           assert.match(await p.locator('[data-story-node=backyard] img').getAttribute('src'), /backyard-rear-door\.jpg/);
@@ -156,10 +176,19 @@ try {
         await hot('tony-tire-tracks');
         await act('回后院');
         await act('去其他房间看看');
-        await act('去亚瑟、威利和蛋仔的房间');
-        await act('检查房间');
-        await act('回走廊');
-        await act('去小柔和小莉的房间');
+        if (walking) {
+          await walk(['a', 28], ['s', 22], ['a', 21]);
+          assert.equal((await read())[0], label(dialogues['band-room-entry'][0][1]));
+          await walk(['d', 42], ['s', 62], ['a', 21]);
+          assert.equal(await p.locator('#line').innerText(), label(dialogues['girls-room-entry'][0][1]));
+          if (process.env.SHOTS) await p.screenshot({ path: '/tmp/entry-girls-' + lang + '.jpg' });
+          await read();
+        } else {
+          await act('去亚瑟、威利和蛋仔的房间');
+          await act('检查房间');
+          await act('回走廊');
+          await act('去小柔和小莉的房间');
+        }
         await hot('miko-purse');
         await act('打开挎包', '#panel-body');
         for (const id of [
@@ -172,7 +201,7 @@ try {
           await act('返回挎包', '#panel-body');
         }
         await close();
-        await act('检查房间');
+        if (!walking) await act('检查房间');
         await act('回走廊');
         await act('回后院');
         await click('[data-panel=storyline]');
@@ -210,7 +239,8 @@ try {
           await read();
           if (!saved) await p.clock.runFor(241000);
         }
-        await act('去客厅');
+        if (walking) await walk(['s', 55], ['a', 13]);
+        else await act('去客厅');
         await hot('jammer');
         await read();
         await hot('disable-jammer');

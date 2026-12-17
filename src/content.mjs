@@ -216,6 +216,20 @@ export const nearbyScenes = {
 
 // Connections available while Locke searches the house for the missing device.
 // Separate from the earlier, story-gated investigation routes.
+// Short observations for rooms visited outside their investigation scene.
+export const roomObservations = {
+  'tony': '我敲了敲门。「托尼？」隔间里传来一声含糊的鼻音，接着又没了动静。',
+  'emptyTony': '托尼的床空着。床单还拧成一股，拖鞋也不见了。',
+  'miko-lili-bedroom': '我压低声音叫了声「小柔」。等了一会儿，又叫了声「小莉」。没人答我。',
+  'band-bedroom': '我在门口喊了几声。房里静得连走廊上那块松动的地板响了一下都听得清。',
+  'wake': '沙发上还留着我睡过的凹印。我伸手摸了摸坐垫，还是暖的。',
+  'fireplace': '我记得散场前大家争着抢沙发。现在只剩一桌没人收的杯子。',
+  'yard': '后门漏风。我把手搭在门把上，听了一会儿。外面只有叶子在响。',
+  'tony-car': '碎石被我踩得咯吱响。我停下来，脚步声也跟着停了。',
+  'cornfield': '风一吹，玉米秆就一排排低下去。我站在地边，什么也看不清。',
+  'arthur': '楼梯底下一片漆黑。我把手电往脚边挪了挪。',
+};
+
 export const jammerSearchRoutes = {
   cornfield: ['yard'],
   yard: ['cornfield', 'fireplace', 'tony', 'bedroom-hall'],
@@ -517,6 +531,18 @@ export const dialogues = {
     ['洛克', '像是从楼梯口摔下来的。也可能有人推了他。'],
   ],
   hand: [[null, '他的手里紧紧抓着什么东西，好像是什么银色的金属，但是亚瑟的身体已经僵硬，无法掰开查看。他的指甲缝里还有黑色的碎屑']],
+  'band-room-entry': [
+    [null, '我把门推开一条缝，脚下的充气床垫吱了一声。'],
+    ['洛克', '亚瑟他们三个就挤在这儿？'],
+    ['托尼', '嗯。还为谁睡床猜了半天拳。'],
+    [null, '托尼把门推到底。床上、地上都没人。'],
+  ],
+  'girls-room-entry': [
+    ['托尼', '小柔？是我，托尼。我们进来了啊。'],
+    [null, '门没锁。托尼站在门口，给我让了条路。'],
+    ['洛克', '她没在。'],
+    ['托尼', '怪了。她平时连上台都要把包放在看得见的地方。'],
+  ],
   'tony-arrival': [[null, '洛克走进隔间，打开灯。托尼还躺在床上。']],
   'wake-tony': [
     ['洛克', '托尼，醒醒。亚瑟死了。'],

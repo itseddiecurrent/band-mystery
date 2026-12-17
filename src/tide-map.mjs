@@ -8,6 +8,7 @@ import {
   upstairs,
   move,
   nearby,
+  roomAt,
   destinations,
   walls,
   furniture,
@@ -277,6 +278,7 @@ export function buildMap(canvas, labels) {
     place = null,
     before = true,
     stride = 0;
+  let onEntry;
   const motion = createMotion(walkStep, draw);
   function step(dx, dz, distance = 0.21) {
     if (walkStep(dx, dz, distance)) draw();
@@ -289,6 +291,12 @@ export function buildMap(canvas, labels) {
     move(pos, x * distance, z * distance);
     const moved = Math.hypot(pos.x - from.x, pos.z - from.z);
     if (!moved) return;
+    const room = roomAt(pos);
+    if (onEntry && room !== roomAt(from)) {
+      // A touch press registers its held pointer after this step returns.
+      const enter = onEntry;
+      queueMicrotask(() => { if (enter === onEntry) enter(room); });
+    }
     stride += moved * 5;
     actor.rotation.y = Math.atan2(x, z);
     legs.forEach((leg, i) => (leg.rotation.x = (i ? 1 : -1) * 0.48 * Math.sin(stride)));
@@ -393,7 +401,8 @@ export function buildMap(canvas, labels) {
       return { ...pos };
     },
     motion,
-    reset(saved) {
+    reset(saved, enter) {
+      onEntry = enter;
       motion.stop();
       pos =
         saved && Number.isFinite(saved.x) && Number.isFinite(saved.z) && passable(saved)

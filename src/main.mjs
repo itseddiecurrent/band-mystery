@@ -292,6 +292,7 @@ function send(type, extra = {}) {
     render();
   }
   if (result.effect?.panel) openPanel(result.effect.panel);
+  return game !== previous;
 }
 
 function setImage(name) {
@@ -591,7 +592,12 @@ function render() {
     }
     if (inspecting && beforeWakingTony) actions.append(button('叫醒托尼', () => send('wake-tony')));
   }
-  if (routes.length) actions.append(button('住宅地图', () => openHouse(location, routes, t)));
+  if (routes.length || (exploring && location === 'landing')) {
+    actions.append(button('住宅地图', () => openHouse(location, routes, t, {
+      enter: scene => send('room-entry', { scene }),
+      progress,
+    })));
+  }
   if (progress.profilesPending) {
     openPanel(progress.profilesPending === true ? 'profiles' : progress.profilesPending);
   }

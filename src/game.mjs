@@ -1,4 +1,4 @@
-import { restoreHistoryLabel, characterProfileNames, clues, dialogues, jammerSearchRoutes, lineFor, nearbyScenes, purseHotspots, reviewGroups, scenes, sodaChoices, storyTransitions } from './content.mjs?v=party-choice-1';
+import { roomObservations, restoreHistoryLabel, characterProfileNames, clues, dialogues, jammerSearchRoutes, lineFor, nearbyScenes, purseHotspots, reviewGroups, scenes, sodaChoices, storyTransitions } from './content.mjs?v=party-choice-1';
 import { magnifierClues, requiresMagnifier, validLensInspection } from './magnifier.mjs?v=magnifier-clues-1';
 import { awakeReviews, canSolve } from './evidence_list.mjs';
 
@@ -92,7 +92,66 @@ export function dispatch(game, action) {
   return result;
 }
 
+// Walking may cross several navigation-only links. Apply them as one move,
+// stopping at any story beat, without granting a clue or skipping dialogue.
+function enterRoom(game, room) {
+  const p = game.progress;
+  const stay = { game };
+  if (p.dialogue || p.finished || p.profilesPending || p.sodaChoicePending) return stay;
+  const go = (type, scene) => applyAction(game, { type, scene });
+  if (p.searchingJammer) {
+    if (room === 'yard' && p.policeCalled && p.scene === 'yard') return go('danzai-statement');
+    if (room === p.scene || !Object.hasOwn(jammerSearchRoutes, room) ||
+        (p.liliAwake && room === 'cornfield')) return stay;
+    const next = structuredClone(game);
+    delete next.progress.visiting;
+    enter(next, room);
+    if (room === 'yard' && p.policeCalled) return applyAction(next, { type: 'danzai-statement' });
+    const notice = room === 'tony' ? roomObservations.emptyTony : scenes[room].inspection ??
+      (['fireplace', 'wake'].includes(room) ? roomObservations[room] : null);
+    return notice ? { game: next, effect: { notice } } : { game: next };
+  }
+  if (room === 'arthur' && p.scene === 'landing' && p.clues.includes('glass')) {
+    const start = structuredClone(game);
+    delete start.progress.visiting;
+    return applyAction(start, { type: 'stairs' });
+  }
+  if (room === 'arthur' && p.scene === 'arthur' && !p.examined) return go('body');
+  if (room === 'tony' && p.scene === 'arthur' && p.examined &&
+      p.clues.includes(p.liliAwake ? 'awake-silver' : 'hand')) {
+    const start = structuredClone(game);
+    delete start.progress.visiting;
+    start.progress.wakeOnEntry = true;
+    return applyAction(start, { type: 'tony' });
+  }
+  if (p.scene === 'tony' && (room === 'tony' || room === 'yard')) {
+    const start = structuredClone(game);
+    delete start.progress.visiting;
+    if (room === 'yard') return p.clues.includes('milk') ? applyAction(start, { type: 'backdoor' }) : stay;
+    if (!p.tonyAwake) return applyAction(start, { type: 'wake-tony' });
+    if (!p.clues.includes('milk')) return applyAction(start, { type: 'milk' });
+    return p.visiting ? { game: start } : stay;
+  }
+  if (room === 'cornfield' && p.scene === 'yard' && p.danzaiReturned) return go('cornfield');
+  const fromCar = ['tony-car', 'tony-tire-tracks'].includes(p.scene);
+  if (!canSearchBedrooms(p) && !bedrooms.includes(p.scene) && !fromCar && p.scene !== 'bedroom-hall') return stay;
+  if (room === 'yard') {
+    if (p.scene === 'yard') return stay;
+    const start = bedrooms.includes(p.scene) ? go('return-bedroom-hall').game : game;
+    return applyAction(start, { type: 'return-yard' });
+  }
+  // The front drive and the upstairs rooms connect without passing the back
+  // door. Only an actual return to the yard can start the next encounter.
+  if (room !== 'tony-car' && !bedrooms.includes(room)) return stay;
+  const next = structuredClone(game);
+  enter(next, room);
+  if (bedrooms.includes(room) && !p.searchedBedrooms?.includes(room))
+    startDialogue(next, room === 'band-bedroom' ? 'band-room-entry' : 'girls-room-entry');
+  return { game: next };
+}
+
 function applyAction(game, action) {
+  if (action.type === 'room-entry') return enterRoom(game, action.scene);
   const next = structuredClone(game);
   const progress = next.progress;
   const result = (effect = null) => ({ game: next, effect });
@@ -222,6 +281,8 @@ function applyAction(game, action) {
       return result({ notice: '剧情结束' });
     }
     switch (current.id) {
+      case 'band-room-entry': case 'girls-room-entry':
+        return applyAction(next, { type: 'search-bedroom' });
       case 'solve-success':
         arrive('rehearsal', 'rehearsal-arrival');
         break;
@@ -308,6 +369,10 @@ function applyAction(game, action) {
     record(next, name ? `查看${name}的人物档案` : '查看人物档案');
     if (progress.profilesPending === 'tony-profile') progress.tonyProfileSeen = true;
     delete progress.profilesPending;
+    if (progress.wakeOnEntry && progress.scene === 'tony' && !progress.tonyAwake) {
+      delete progress.wakeOnEntry;
+      startDialogue(next, 'wake-tony');
+    }
     return result();
   }
   if (progress.liliAwake && !progress.dialogue && !progress.finished) {
@@ -633,7 +698,7 @@ function validProgress(progress) {
       (progress.searchMs !== undefined && (!Number.isFinite(progress.searchMs) || progress.searchMs < 0)) ||
       (progress.mikoSaved !== undefined && typeof progress.mikoSaved !== 'boolean') ||
       (progress.sodaChoice !== undefined && !sodaChoices.some(choice => choice.id === progress.sodaChoice)) ||
-      ['sodaChoicePending', 'partyRoutePaused', 'liliAwake'].some(key => progress[key] !== undefined && typeof progress[key] !== 'boolean') ||
+      ['sodaChoicePending', 'partyRoutePaused', 'liliAwake', 'wakeOnEntry'].some(key => progress[key] !== undefined && typeof progress[key] !== 'boolean') ||
       (progress.sodaChoice !== undefined && progress.liliAwake !== (progress.sodaChoice === 'lili')) ||
       (progress.sodaChoicePending && (progress.scene !== 'party' || progress.dialogue !== null || progress.sodaChoice !== undefined)) ||
       (progress.partyRoutePaused && (progress.scene !== 'party' || progress.dialogue !== null || progress.sodaChoice !== 'lili')) ||

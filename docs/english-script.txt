@@ -159,6 +159,35 @@ ARTHUR'S HAND [hand]
 Arthur clutches something silvery, possibly metal. His body is stiff. Locke can't pry the fingers open. Black flecks sit under the nails.
 
 ========================================================================
+THE SHARED ROOM [band-room-entry]
+========================================================================
+
+I ease the door open. The air mattress squeaks under my foot.
+
+LOCKE
+All three of them squeezed in here?
+
+TONY
+Yeah. Took them forever to settle who got the bed. Rock, paper, scissors.
+
+Tony pushes the door all the way open. Nobody on the bed. Nobody on the floor.
+
+========================================================================
+MIKO AND LILI'S ROOM [girls-room-entry]
+========================================================================
+
+TONY
+Miko? It's Tony. We're coming in.
+
+The door's unlocked. Tony steps aside to let me through.
+
+LOCKE
+She's not here.
+
+TONY
+That's odd. Even onstage she likes to keep that bag where she can see it.
+
+========================================================================
 TONY'S ROOM [tony-arrival]
 ========================================================================
 

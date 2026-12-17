@@ -1,5 +1,5 @@
-import { scenes, roomObservations } from './content.mjs?v=magnifier-clues-1';
-import { spots } from './house.mjs';
+import { scenes, roomObservations, roomInteractions } from './content.mjs?v=magnifier-clues-1';
+import { spots, roomAt } from './house.mjs';
 
 // Story locations and the physical spots where Locke resumes walking.
 export const roomSpots = {
@@ -24,7 +24,7 @@ const directions = {
   ArrowRight: [1, 0, '向右走'],
 };
 const keys = { w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight' };
-let map, dialog, pins, level, toggle, pad, canvas, help;
+let map, dialog, pins, level, toggle, pad, canvas, help, actions;
 function element(parent, name, label = '') {
   const el = document.createElement(name);
   el.textContent = label;
@@ -51,6 +51,8 @@ function setup(t) {
   close.onclick = () => dialog.close();
   help = element(dialog, 'p');
   help.setAttribute('role', 'status');
+  actions = element(dialog, 'div');
+  actions.className = 'room-actions';
   pad = element(dialog, 'div');
   pad.className = 'directions';
   const stop = () => map?.motion?.stop();
@@ -89,22 +91,60 @@ function setup(t) {
     stop();
     map.toggle();
     toggle.textContent = t(map.walking ? '俯瞰' : '步行');
-    pad.hidden = help.hidden = !map.walking;
+    pad.hidden = help.hidden = actions.hidden = !map.walking;
     map.draw();
   };
 }
 
-export async function openHouse(location, routes, t, { enter, progress } = {}) {
+export async function openHouse(location, routes, t, { enter, progress, inspect } = {}) {
   if (!dialog) setup(t);
   dialog.setAttribute('aria-label', t('住宅地图'));
   function showInstructions() {
+    actions.replaceChildren();
     help.textContent = t('用方向键或 WASD 移动，走进房间即可调查。');
     help.classList.remove('observation');
   }
   showInstructions();
+  function offerActions(room) {
+    showInstructions();
+    const options = roomInteractions[room];
+    if (!options) return;
+    const [label, description, other] = options;
+    const say = text => {
+      help.classList.add('observation');
+      help.textContent = t(text);
+    };
+    const add = (name, perform) => {
+      const control = element(actions, 'button', t(name));
+      control.onclick = () => {
+        map.motion.stop();
+        canvas.focus({ preventScroll: true });
+        perform();
+      };
+    };
+    add(label, () => say(description));
+    const awake = room === 'tony' && progress?.tonyAwake;
+    if (!awake && !progress?.searchedBedrooms?.includes(room) && !(room === 'arthur' && progress?.scene !== 'landing'))
+      add(other, () => say(roomObservations[room]));
+    // Use the same evidence actions as the illustrated scene. Never inspect a
+    // room on another floor, during a preview, or through a locked story gate.
+    if (!inspect || room !== progress?.scene || progress.visiting) return;
+    const id = {
+      'band-bedroom': 'bedroom-shoe', 'miko-lili-bedroom': 'miko-purse',
+      'tony-car': 'tony-tire-tracks',
+      tony: !progress.searchingJammer && (progress.tonyAwake ? 'milk' : 'wake-tony'),
+      arthur: !progress.searchingJammer && (progress.examined ? 'arthur-phone' : 'body'),
+    }[room];
+    const hotspot = scenes[room].hotspots.find(item => item.id === id);
+    if (hotspot) add(hotspot.label, () => {
+      dialog.close();
+      inspect(id);
+    });
+  }
   function trigger(room, fallback) {
     if (!dialog.open) return;
     if (!room) return showInstructions();
+    if (!fallback && room === 'landing') return offerActions(room);
     if (enter?.(room)) {
       map?.motion?.stop();
       dialog.close();
@@ -112,10 +152,7 @@ export async function openHouse(location, routes, t, { enter, progress } = {}) {
       dialog.close();
       fallback();
     } else {
-      const key = room === 'tony' && progress?.tonyAwake ? 'emptyTony' : room;
-      if (!roomObservations[key] || (room === 'arthur' && progress?.scene !== 'landing')) return;
-      help.classList.add('observation');
-      help.textContent = t(roomObservations[key]);
+      offerActions(room);
     }
   }
   pins.replaceChildren();
@@ -138,6 +175,8 @@ export async function openHouse(location, routes, t, { enter, progress } = {}) {
   if (!map.step) return;
   const [x, z, upper = false] = spots[roomSpots[location]];
   map.reset({ x, z, upper }, room => trigger(room));
+  actions.hidden = false;
+  offerActions(roomAt(map.position));
   pins.classList.remove('atlas');
   toggle.hidden = pad.hidden = help.hidden = false;
   toggle.textContent = t('俯瞰');

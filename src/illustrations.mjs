@@ -18,7 +18,7 @@ export const classicCuts = {
   'awake-talkMiko': 'gear-unloading',
   'awake-silver': 'arthur-right-hand',
   'awake-doorAwake': 'lili-awake-encounter',
-  'awake-casePocket': ['mixer-pocket', 'mixer-pocket', 'mixer-pocket', 'tony-suv-broken-rear-window'],
+  'awake-casePocket': ['mixer-pocket', 'mixer-pocket', 'mixer-pocket', 'backyard-rear-door-awake'],
   'awake-edgeReturn': 'adam-return',
   'awake-edgeFind': 'miko-behind-house',
   'awake-trail': 'trail-door',
@@ -79,7 +79,8 @@ export const classicCuts = {
   backdoor: ['backyard-rear-door', 'backyard-rear-door', 'backyard-rear-door', 'lili-backdoor'],
   'lili-testimony': 'lili-recovered',
   'danzai-testimony': 'backyard-rear-door',
-  'yard-report': 'tony-suv-broken-rear-window',
+  'yard-report': 'backyard-rear-door',
+  'yard-return': 'tony-suv-broken-rear-window',
   discovery: 'arthur-dead',
   examination: 'arthur-dead',
   hand: 'arthur-right-hand',
@@ -87,7 +88,9 @@ export const classicCuts = {
   'call-police': 'fireplace-jammer-closeup',
 };
 
-export function classicArt(id, line, specified) {
+export function classicArt(id, line, specified, awake = false) {
+  if (id === 'yard-report' || (id === 'yard-return' && line !== 1))
+    return awake ? 'backyard-rear-door-awake.png' : 'backyard-rear-door.png';
   if (id === 'milk' && line !== 2) return line >= 11 ? 'tony-milk-closeup.png' : 'tony-awake.png';
   if (id === 'lili-testimony' && line === 0) return 'lili-backdoor.png';
   if (id === 'hospital-arrival' && line < 2) return 'hospital-waiting.png';

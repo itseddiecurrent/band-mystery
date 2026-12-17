@@ -289,7 +289,9 @@ function send(type, extra = {}) {
   if (game !== previous) {
     analytics.update(game, { type, ...extra });
     save();
-    render();
+    const entry = previous.progress.dialogue?.id;
+    render(['advance', 'forward'].includes(type) && !game.progress.dialogue &&
+      ['band-room-entry', 'girls-room-entry'].includes(entry));
   }
   if (result.effect?.panel) openPanel(result.effect.panel);
   return game !== previous;
@@ -341,7 +343,7 @@ function setPortrait(speaker, dialogueId) {
   }
 }
 
-function render() {
+function render(resumeRoom = false) {
   byId('invite-form').hidden = accessGranted;
   byId('cover-actions').hidden = !accessGranted;
   byId('new').disabled = !accessGranted;
@@ -389,7 +391,7 @@ function render() {
   const currentLine = dialogue ? localizedLine(progress) : null;
   const artwork = currentLine?.[2];
   const sceneImage = progress.liliAwake && ['yard','danzai-statement'].includes(location) ? 'backyard-rear-door-awake.png' : dialogue?.id === 'opening-memory' ? scenes.wake.image : sodaCloseup ? 'party-soda-closeup.png' : searchingJammer && location === 'tony' ? scenes.tony.emptyImage : scene.image;
-  const cut = dialogue && classicArt(dialogue.id,dialogue.line,artwork?.image);
+  const cut = dialogue && classicArt(dialogue.id, dialogue.line, artwork?.image, progress.liliAwake);
   const frame = cut || (progress.tonyAwake && location === 'tony' && !searchingJammer ? 'tony-bedroom-empty.png' : sceneImage);
   setImage(frame);
   stage.classList.toggle('illustrated', Boolean(dialogue && !canShowActor(frame)));
@@ -593,10 +595,15 @@ function render() {
     if (inspecting && beforeWakingTony) actions.append(button('叫醒托尼', () => send('wake-tony')));
   }
   if (routes.length || (exploring && location === 'landing')) {
-    actions.append(button('住宅地图', () => openHouse(location, routes, t, {
+    const showHouse = () => openHouse(location, routes, t, {
       enter: scene => send('room-entry', { scene }),
+      inspect: type => send(type),
       progress,
-    })));
+    });
+    actions.append(button('住宅地图', showHouse));
+    // Walking into a bedroom opens the conversation first, then puts Locke
+    // inside that room to inspect it without another trip through the menus.
+    if (resumeRoom) showHouse();
   }
   if (progress.profilesPending) {
     openPanel(progress.profilesPending === true ? 'profiles' : progress.profilesPending);

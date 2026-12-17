@@ -316,7 +316,19 @@ LILI
 Yeah. Had a couple of sips while we were smoking. Left it there.
 
 ========================================================================
-TONY RETURNS FROM THE CARS [yard-report]
+TONY CHECKS THE CAR [yard-report]
+========================================================================
+
+TONY
+Wait here a minute. I’ll get the torch from the car. My phone’s nearly dead.
+
+Tony fishes out his keys and heads round the house. A little later, a shout comes from the driveway.
+
+LOCKE
+Tony? What’s wrong?
+
+========================================================================
+TONY RETURNS FROM THE CARS [yard-return]
 ========================================================================
 
 Tony runs back, car keys still in his fist.
@@ -944,8 +956,7 @@ Has that thing been on all night?
 LOCKE
 I forgot to stop recording. One mic by the stairs, another at the back door.
 
-TONY
-Someone smashed my rear window. The signal blocker’s gone. No wonder we can’t get a call out.
+I latch the mixer case and go back to the steps.
 
 ========================================================================
 LILI — [awake-edgeReturn]

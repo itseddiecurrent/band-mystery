@@ -217,7 +217,21 @@ export const nearbyScenes = {
 // Connections available while Locke searches the house for the missing device.
 // Separate from the earlier, story-gated investigation routes.
 // Short observations for rooms visited outside their investigation scene.
+export const roomInteractions = {
+  'band-bedroom': ['看看床铺', '我掀开毯子的一角。下面是张充气床垫，一松手，毯子就滑到了地上。', '喊一声'],
+  'miko-lili-bedroom': ['看看床底', '我蹲下来，把手机贴着地板照进去。光一直照到了对面的墙根。', '叫她们的名字'],
+  'wake': ['坐回沙发', '我坐回原来的位置。楼下有人走动的话，从这儿能听见吗？我屏住呼吸听了一会儿。', '摸摸坐垫'],
+  'fireplace': ['看看茶几', '我弯下腰，挨个看杯子。昨晚谁用的哪一个，我已经分不清了。', '环顾客厅'],
+  'tony': ['在门边听听', '我侧过脸，耳朵贴着门框。隔着墙，连楼梯上的动静都听得很清楚。', '敲门'],
+  'yard': ['沿墙走走', '我沿着墙根往前走了几步。绕过这个墙角就能到停车处。', '听听门外'],
+  'tony-car': ['照照脚下', '我把手机的光往下移。碎石路一直通到前门。', '停下来听'],
+  'cornfield': ['听听田里的动静', '我等风停下来。远处窸窸窣窣的声音也停了。', '朝田里看'],
+  'arthur': ['扶住栏杆', '我抓紧栏杆，脚下的木板轻轻响了一声。', '照照楼梯'],
+  'landing': ['看看走廊', '我把光从一扇门移到另一扇门。几间卧室都没开灯。', '听听楼下'],
+};
+
 export const roomObservations = {
+  landing: '我俯身听了听。楼下没有人说话。',
   'tony': '我敲了敲门。「托尼？」隔间里传来一声含糊的鼻音，接着又没了动静。',
   'emptyTony': '托尼的床空着。床单还拧成一股，拖鞋也不见了。',
   'miko-lili-bedroom': '我压低声音叫了声「小柔」。等了一会儿，又叫了声「小莉」。没人答我。',
@@ -275,7 +289,7 @@ export const dialogues = {
     ["洛克", "调音箱还在门边。拉链卡住了……汽水也还在，拉环没开。"],
     ["托尼", "你这台机器一直亮着？"],
     ["洛克", "我忘了停录。一路接着楼梯边的麦，另一路接着后门那支。"],
-    ["托尼", "我车后窗让人砸了，带来的屏蔽器也不见了。难怪电话打不通。"],
+    [null, '我把调音箱扣好，走回后门台阶。'],
   ],
   "awake-edgeReturn": [
     [null, "蛋仔从屋后跑回来，黑羽演出服还穿在身上，裤腿沾满了泥。"],
@@ -588,6 +602,11 @@ export const dialogues = {
     ['小莉', '嗯，抽烟那会儿喝了两口，就搁那儿了。'],
   ],
   'yard-report': [
+    ['托尼', '你们在这儿等我一下。我去车上拿手电，手机快没电了。'],
+    [null, '托尼摸出车钥匙，绕过屋角。过了一会儿，停车处传来一声喊。'],
+    ['洛克', '托尼？出什么事了？'],
+  ],
+  'yard-return': [
     [null, '托尼从停车处跑回来，手里还攥着车钥匙。'],
     ['托尼', '我车窗被砸了。后座那个箱子被打开，里面东西被拿走了，是演出会用到的信号屏蔽器，虽然这次没用到，但我一直放车里。'],
     ['小莉', '有人开了屏蔽器，所以我们打不出去？'],
@@ -912,6 +931,7 @@ export function lineFor(progress) {
 
 // Older sessions store rendered Chinese history labels, even when played in English.
 const retiredCarLabels = new Map([
+  ['托尼：「我车后窗让人砸了，带来的屏蔽器也不见了。难怪电话打不通。」', ['awake-casePocket', 3]],
   ['我蹲下帮她找插头。威利的车灯亮了一下，照见小莉和蛋仔面对面站着。两个人各退了一步。', ['awake-talkMiko', 2]],
   ['唱完他又拉着我听了一遍录音。等他走到威利的车旁，小莉已经从前门进来了。', ['awake-talkAdam', 2]],
   ['蛋仔：「你拉着我听完录音，我才过去。她已经走了。我看车边的东西不对劲，没再碰。」', ['awake-solo', 0]],

@@ -227,7 +227,7 @@ function applyAction(game, action) {
       if (Object.hasOwn(clues, current.id) && !progress.clues.includes(current.id)) collect(next, current.id);
       switch (current.id) {
         case 'awake-talkAdam': case 'awake-talkMiko': arrive('party', 'opening-memory'); break;
-        case 'awake-casePocket': enter(next, 'yard'); break;
+        case 'awake-casePocket': arrive('yard', 'yard-report'); break;
         case 'awake-edgeReturn': progress.danzaiReturned = true; break;
         case 'awake-urgency':
           progress.searchingJammer = true;
@@ -343,6 +343,9 @@ function applyAction(game, action) {
         arrive('yard');
         return recorded;
       }
+      case 'yard-report':
+        startDialogue(next, 'yard-return');
+        break;
       case 'drink': {
         const recorded = recordClue(current.id);
         startDialogue(next, 'yard-report');

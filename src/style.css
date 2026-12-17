@@ -504,3 +504,23 @@ dialog li { padding: .25rem 0; }
 #house-map .directions button { touch-action:none; user-select:none; height:2.9rem; }
 #house-map .directions button:first-child { grid-column:2; }
 #house-map .directions button:nth-child(2) { grid-column:1; }
+#house-map .room-actions {
+  position: absolute;
+  inset: auto auto 4.6rem .8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  max-width: calc(100% - 12rem);
+}
+#house-map .room-actions button {
+  background: #101722f2;
+  border-color: #d7b17d;
+  padding: .55rem .8rem;
+}
+#house-map .room-actions:not(:empty) ~ .directions { z-index: 1; }
+#house-map:has(.room-actions:not(:empty)) p { bottom: 9rem; }
+@media (max-width: 680px) {
+  #house-map .room-actions { inset: 4.2rem .6rem auto; max-width: none; }
+  #house-map .room-actions button { font-size: .84rem; }
+  #house-map:has(.room-actions:not(:empty)) p:not(.observation) { bottom: .5rem; }
+}

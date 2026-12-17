@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { dispatch, newGame, parseSave } from '../src/game.mjs';
-import { purseHotspots } from '../src/content.mjs';
+import { purseHotspots, dialogues, roomInteractions } from '../src/content.mjs';
+import { classicArt } from '../src/illustrations.mjs';
+import { lensAction } from './lens-actions.mjs';
 import { roomAt, move } from '../src/house.mjs';
 
 function at(scene, flags = {}) {
@@ -90,4 +92,32 @@ test('rescue search preserves the clock and never replays the wake-up conversati
   assert.equal(lounge.progress.searchMs, 7481);
   lounge.progress.policeCalled = true;
   assert.equal(walk(lounge, 'yard').progress.dialogue.id, 'danzai-arrival');
+});
+
+for (const liliAwake of [true, false]) {
+  test('Tony checks his car before reporting the damage on the ' + (liliAwake ? 'awake' : 'fridge') + ' route', () => {
+    const start = at(liliAwake ? 'awakeDoor' : 'yard', { liliAwake });
+    let game = dispatch(start, lensAction(start, { type: liliAwake ? 'awake-casePocket' : 'drink' })).game;
+    const seen = [];
+    while (game.progress.dialogue && seen.length < 15) {
+      const { id, line } = game.progress.dialogue;
+      const text = dialogues[id][line][1];
+      seen.push(text);
+      assert.equal(walk(game, 'tony-car'), game);
+      const image = classicArt(id, line, undefined, liliAwake);
+      assert.equal(image === 'tony-suv-broken-rear-window.png', text.includes('我车窗被砸了'));
+      game = step(restore(game), 'advance');
+    }
+    assert.match(seen.join(' '), /去车上拿手电.*绕过屋角.*从停车处跑回来.*我车窗被砸了.*有人开了屏蔽器/);
+    assert.equal(game.progress.scene, 'yard');
+    assert.equal(walk(game, 'tony-car').progress.scene, 'tony-car');
+  });
+}
+
+test('all physical rooms have selectable observations on the map', () => {
+  for (const room of ['band-bedroom', 'miko-lili-bedroom', 'tony', 'fireplace', 'wake', 'landing',
+    'arthur', 'yard', 'tony-car', 'cornfield']) {
+    const [action, response, second] = roomInteractions[room];
+    assert.ok(action && response && second && action !== second, room);
+  }
 });

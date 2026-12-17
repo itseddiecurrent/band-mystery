@@ -121,6 +121,7 @@ export function roomAt({ x, z, upper }) {
   if (upper) {
     if (x < -3.25) return z < 0.35 ? 'band-bedroom' : 'miko-lili-bedroom';
     if (x > 3.25) return 'wake';
+    if (z < -3.1) return 'landing';
     return null;
   }
   if (z < -8.8 && x > 1) return 'cornfield';

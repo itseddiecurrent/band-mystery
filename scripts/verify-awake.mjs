@@ -179,6 +179,11 @@ try {
         if (walking) {
           await walk(['a', 28], ['s', 22], ['a', 21]);
           assert.equal((await read())[0], label(dialogues['band-room-entry'][0][1]));
+          await act('看看床铺', '#house-map .room-actions');
+          await p.locator('#house-map p.observation').waitFor();
+          if (process.env.SHOTS) await p.screenshot({ path: '/tmp/boys-map-' + lang + '.jpg' });
+          await act('查看门口地面', '#house-map .room-actions');
+          await close();
           await walk(['d', 42], ['s', 62], ['a', 21]);
           assert.equal(await p.locator('#line').innerText(), label(dialogues['girls-room-entry'][0][1]));
           if (process.env.SHOTS) await p.screenshot({ path: '/tmp/entry-girls-' + lang + '.jpg' });
@@ -189,7 +194,12 @@ try {
           await act('回走廊');
           await act('去小柔和小莉的房间');
         }
-        await hot('miko-purse');
+        if (walking) {
+          await act('看看床底', '#house-map .room-actions');
+          await p.locator('#house-map p.observation').waitFor();
+          if (process.env.SHOTS) await p.screenshot({ path: '/tmp/girls-map-' + lang + '.jpg' });
+          await act('查看小柔的挎包', '#house-map .room-actions');
+        } else await hot('miko-purse');
         await act('打开挎包', '#panel-body');
         for (const id of [
           'miko-pill-box',

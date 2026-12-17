@@ -130,3 +130,24 @@ for (const id of ['adam', 'miko'])
       assert.equal(changed.progress.mikoSaved, undefined);
     }
   });
+
+test('unloading memories and restored history leave the car encounter for the investigation', () => {
+  for (const [id, oldLabel] of [
+    ['miko', '我蹲下帮她找插头。威利的车灯亮了一下，照见小莉和蛋仔面对面站着。两个人各退了一步。'],
+    ['adam', '唱完他又拉着我听了一遍录音。等他走到威利的车旁，小莉已经从前门进来了。'],
+  ]) {
+    const game = step(step(step(choice(), 'talk', { id }), 'advance'), 'advance');
+    const last = game.history.at(-1);
+    const current = last.label;
+    assert.doesNotMatch(current, /车灯|威利|小莉/);
+    last.label = oldLabel;
+    const resumed = restore(game);
+    assert.deepEqual(resumed.progress, game.progress);
+    assert.equal(resumed.history.at(-1).label, current);
+    const english = localizedHistory(resumed.history, 'en').at(-1);
+    assert.doesNotMatch(english, /Willy|Lili|[\u4e00-\u9fff]/);
+    assert.match(english, id === 'adam' ? /encore/ : /cable/);
+    const nodes = storylineFor(resumed).nodes;
+    assert.equal(nodes.find(node => node.id === (id === 'miko' ? 'talkMiko' : 'talkAdam')).image, 'gear-unloading.jpg');
+  }
+});

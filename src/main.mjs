@@ -1,5 +1,5 @@
 import { canShowActor, classicArt, evidenceArt, seriousPortraits } from './illustrations.mjs';
-import { installTide } from './tide-ui.mjs?v=party-2';
+import { openHouse } from './house-ui.mjs';
 import { arthurRelationships, characterProfileNames, clues, dialogues, nearbyScenes, portrait, portraitFor, profiles, reviewGroups, purseHotspots, purseImages, scenes, sodaChoices, storyTransitions } from './content.mjs?v=magnifier-clues-1';
 import { timingRescue, bedrooms, canEnterCornfield, canSearchBedrooms, dispatch, newGame, parseSave, SAVE_KEY, visitDestinations } from './game.mjs?v=magnifier-clues-1';
 import { pointInHotspot, requiresMagnifier } from './magnifier.mjs?v=magnifier-clues-1';
@@ -292,6 +292,7 @@ function send(type, extra = {}) {
     render();
   }
   if (result.effect?.panel) openPanel(result.effect.panel);
+  return game !== previous;
 }
 
 function setImage(name) {
@@ -370,9 +371,19 @@ function render() {
   const backstageMemory = dialogue?.id === 'opening-backstage';
   const partyMemory = location === 'party' && dialogue?.id !== 'opening-memory';
   const sodaCloseup = partyMemory && (progress.sodaChoicePending || dialogue?.id === 'party-soda' && dialogue.line === 2);
+  const timeline = byId('timeline');
+  const chapter = backstageMemory ? '昨晚 · 演出后台'
+    : partyMemory ? '昨晚 · 庆功宴'
+    : location === 'gear' ? '昨晚 · 搬运器材'
+    : dialogue?.id === 'opening-memory' ? '昨晚 · 楼上'
+    : location === 'wake' && !searchingJammer ? '凌晨 · 楼上' : null;
+  timeline.hidden = !chapter;
+  timeline.textContent = chapter ? t(chapter) : '';
   const hospitalMemory = dialogue?.id === 'miko-memory';
   const jammerCloseup = location === 'fireplace' && !progress.visiting && !dialogue && progress.jammer === 'found';
-  const scene = jammerCloseup ? scenes.fireplace.closeup : scenes[location];
+  // Before discovery the stair preview is still looking down from the landing.
+  const stairPreview = progress.scene === 'landing' && location === 'arthur';
+  const scene = stairPreview ? scenes.landing : jammerCloseup ? scenes.fireplace.closeup : scenes[location];
   byId('back').disabled = !game.past.length || timingRescue(progress);
   byId('forward').disabled = !dialogue && !game.future.length;
   const currentLine = dialogue ? localizedLine(progress) : null;
@@ -453,6 +464,12 @@ function render() {
   if (lensEnabled) { stage.setAttribute('role', 'application'); stage.setAttribute('aria-label', t('放大镜搜索画面')); }
   else { stage.removeAttribute('role'); stage.removeAttribute('aria-label'); }
   if (lensEnabled) updateLens(lensPoint);
+  // Every map destination reuses the same action as its text button.
+  const routes = [];
+  const travel = (destination, label, perform) => {
+    routes.push({ destination, perform });
+    return button(label, perform);
+  };
   const actions = byId('actions');
   actions.replaceChildren();
   if (progress.sodaChoicePending) {
@@ -505,35 +522,35 @@ function render() {
         actions.append(control);
       }
     }
-    if (progress.scene === 'arthur') actions.append(button('去隔间', () => send('tony')));
+    if (progress.scene === 'arthur') actions.append(travel('tony', '去隔间', () => send('tony')));
     if (canSearchBedrooms(progress)) {
       actions.append(
-        button('去其他房间看看', () => send('search-rooms')),
-        button('去托尼车那里看看', () => send('tony-car')),
+        travel('bedroom-hall', '去其他房间看看', () => send('search-rooms')),
+        travel('tony-car', '去托尼车那里看看', () => send('tony-car')),
       );
     }
     if (progress.scene === 'tony-tire-tracks') {
       actions.append(button('回到车尾', () => send('tony-car')));
     }
     if (progress.scene === 'tony-car' || progress.scene === 'tony-tire-tracks') {
-      actions.append(button('回后院', () => send('return-yard')));
+      actions.append(travel('yard', '回后院', () => send('return-yard')));
     }
     if (progress.scene === 'bedroom-hall') {
       for (const room of bedrooms) {
         const checked = progress.searchedBedrooms?.includes(room) ? '（已检查）' : '';
-        actions.append(button(t('去{place}{checked}', { place: scenes[room].label, checked }), () => send('enter-bedroom', { scene: room })));
+        actions.append(travel(room, t('去{place}{checked}', { place: scenes[room].label, checked }), () => send('enter-bedroom', { scene: room })));
       }
-      actions.append(button('回后院', () => send('return-yard')));
+      actions.append(travel('yard', '回后院', () => send('return-yard')));
     }
     if (progress.scene === 'yard' && canEnterCornfield(progress)) {
-      actions.append(button(progress.liliAwake ? '屋后的空地' : '去小柔那里看看', () => send('cornfield')));
+      actions.append(travel('cornfield', progress.liliAwake ? '屋后的空地' : '去小柔那里看看', () => send('cornfield')));
     }
     // if (progress.scene === 'band-bedroom') {
     //   actions.append(button('查看门口地面', () => send('bedroom-shoe')));
     // }
     if (bedrooms.includes(progress.scene)) {
       actions.append(button('检查房间', () => send('search-bedroom')));
-      actions.append(button('回走廊', () => send('return-bedroom-hall')));
+      actions.append(travel('bedroom-hall', '回走廊', () => send('return-bedroom-hall')));
     }
     if (progress.scene === 'cornfield') actions.append(button('返回屋内', () => send('search-jammer')));
     if (progress.scene === 'fireplace') {
@@ -559,7 +576,7 @@ function render() {
       if (location === 'yard') actions.append(button('去后门等待救援', () => send('danzai-statement')));
     }
     for (const destination of visitDestinations(progress)) {
-      actions.append(button(destination === 'yard' ? '去后院' : t('去{place}', { place: scenes[destination].label }), () => send('visit', { scene: destination })));
+      actions.append(travel(destination, destination === 'yard' ? '去后院' : t('去{place}', { place: scenes[destination].label }), () => send('visit', { scene: destination })));
     }
   }
   if (exploring && !searchingJammer && (progress.visiting || inTonyChapter)) {
@@ -567,13 +584,19 @@ function render() {
     for (const destination of visitDestinations(progress)) {
       if (inspecting && inTonyChapter && destination === 'yard') {
         const label = progress.clues.includes('milk') ? '去后门' : '去后院';
-        actions.append(button(label, () => send('backdoor')));
+        actions.append(travel('yard', label, () => send('backdoor')));
         continue;
       }
       const label = inTonyChapter ? labels[destination] : undefined;
-      actions.append(button(label ?? t('去{place}', { place: scenes[destination].label }), () => send('visit', { scene: destination })));
+      actions.append(travel(destination, label ?? t('去{place}', { place: scenes[destination].label }), () => send('visit', { scene: destination })));
     }
     if (inspecting && beforeWakingTony) actions.append(button('叫醒托尼', () => send('wake-tony')));
+  }
+  if (routes.length || (exploring && location === 'landing')) {
+    actions.append(button('住宅地图', () => openHouse(location, routes, t, {
+      enter: scene => send('room-entry', { scene }),
+      progress,
+    })));
   }
   if (progress.profilesPending) {
     openPanel(progress.profilesPending === true ? 'profiles' : progress.profilesPending);
@@ -790,7 +813,7 @@ byId('invite-form').onsubmit = event => {
   input.removeAttribute('aria-invalid');
   byId('invite-error').hidden = true;
   render();
-  byId(byId('echo-resume').hidden ? 'echo-new' : 'echo-resume').focus();
+  byId('new').focus();
 };
 byId('new').onclick = () => {
   if (!accessGranted) return;
@@ -910,5 +933,3 @@ stage.addEventListener('keydown', event => {
 initializeSession();
 render();
 loadGameImages();
-
-installTide(() => accessGranted);

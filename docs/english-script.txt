@@ -159,6 +159,35 @@ ARTHUR'S HAND [hand]
 Arthur clutches something silvery, possibly metal. His body is stiff. Locke can't pry the fingers open. Black flecks sit under the nails.
 
 ========================================================================
+THE SHARED ROOM [band-room-entry]
+========================================================================
+
+I ease the door open. The air mattress squeaks under my foot.
+
+LOCKE
+All three of them squeezed in here?
+
+TONY
+Yeah. Took them forever to settle who got the bed. Rock, paper, scissors.
+
+Tony pushes the door all the way open. Nobody on the bed. Nobody on the floor.
+
+========================================================================
+MIKO AND LILI'S ROOM [girls-room-entry]
+========================================================================
+
+TONY
+Miko? It's Tony. We're coming in.
+
+The door's unlocked. Tony steps aside to let me through.
+
+LOCKE
+She's not here.
+
+TONY
+That's odd. Even onstage she likes to keep that bag where she can see it.
+
+========================================================================
 TONY'S ROOM [tony-arrival]
 ========================================================================
 
@@ -640,7 +669,7 @@ He grabbed the tie clip when he fell. So when did he pick up the feathers?
 THE DEDUCTION [solve-success]
 ========================================================================
 
-Game prompt: Mystery solved. Select Forward to continue.
+Game prompt: Mystery solved. Select Continue to see what happens next.
 
 ========================================================================
 THE REHEARSAL ROOM [rehearsal-arrival]
@@ -860,7 +889,7 @@ Adam, where’d those extra eight bars come from in the encore?
 ADAM
 You caught that? Here, I’ll sing it for you.
 
-He makes me listen to the recording too. By the time he reaches Willy’s car, Lili’s already back inside.
+When he finishes singing, I ask him to play back the encore. By the eighth bar we’re both laughing.
 
 ========================================================================
 LILI — [awake-talkMiko]
@@ -872,7 +901,7 @@ Miko, that lead’s dead. I tied a knot in it.
 MIKO
 I know. Last time you said that, I switched sockets and sang the whole set.
 
-I kneel to find the plug. Willy’s lights flash. Lili and Adam stand face to face. They both take a step back.
+I crouch down to find the end of the cable. As soon as I undo the knot, Miko hands me the other end and we coil it together.
 
 ========================================================================
 LILI — [awake-silver]
@@ -958,7 +987,7 @@ LILI — [awake-solo]
 ========================================================================
 
 ADAM
-I went over after we played that recording. She’d gone. Something looked wrong by the car, so I left it alone.
+I went to check on Willy’s car after we listened to the recording. Nobody was there. Something looked off, so I left it alone.
 
 LOCKE
 What were you going to do?
@@ -1259,7 +1288,7 @@ Drug tests on the drinks [drink-analysis]
 Lili says Adam handed her the drink. Tests found the same drug in it and Tony's milk.
 
 Second inspection of Willy's car [vehicle]
-Someone tampered with a rear wheel before he drove away. Tony saw Adam head toward the cars after the show. Miko had told Adam Willy would be there.
+Someone tampered with the car before Willy drove away. Tony saw several people carrying gear out the side door after the show. The cars were parked just outside.
 
 Extortion records [extortion]
 All three were hacking and extorting companies. After the IP leak, Willy and Arthur kept records of Adam's part and left out several jobs all three had done.

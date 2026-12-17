@@ -1,17 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { dialogues, tide } from '../src/content.mjs';
-import routes from '../scripts/walkthrough-routes.mjs';
+import { dialogues } from '../src/content.mjs';
 import {
   classicCuts,
   classicArt,
   canShowActor,
   seriousPortraits,
-  discoveryArt,
-  finaleArt,
   evidenceArt,
-  tideArt,
 } from '../src/illustrations.mjs';
 
 function checkFrame(file) {
@@ -56,15 +52,21 @@ test('The pillow, glass and car reconstructions only appear on the relevant line
   assert.equal(canShowActor('opening-backstage.png'), true);
 });
 
-test('Investigation images exist for all guided endings and reflect survival state', () => {
-  assert.deepEqual(Object.keys(finaleArt).sort(), routes.map((r) => r.end).sort());
-  for (const table of [finaleArt, discoveryArt, evidenceArt]) Object.values(table).forEach(checkFrame);
-  for (const key of Object.keys(tide)) {
-    const file = tideArt({ flags: [] }, { key }, null);
-    if (file) checkFrame(file);
+test('Evidence cards reference existing art', () => Object.values(evidenceArt).forEach(checkFrame));
+
+test('only footage and the subsequent confession show what happened beside the car', () => {
+  const cuts = [];
+  for (const [id, rows] of Object.entries(dialogues)) {
+    for (const [line, row] of rows.entries()) {
+      if (/^lot-(meeting|alone)\.png$/.test(classicArt(id, line, row[2]?.image))) cuts.push(id);
+    }
   }
-  assert.equal(tideArt({}, { key: 'otherSave' }, 'arthur-dead'), 'arthur-rescue');
-  assert.equal(tideArt({}, { key: 'otherR' }, 'arthur-rescue'), 'arthur-dead');
-  assert.equal(tideArt({ flags: ['take'] }, { id: 'danzai-testimony' }, null), 'backyard-rear-door-awake');
-  assert.equal(finaleArt.bayKEnd, 'hospital-stairs');
+  assert.deepEqual([...new Set(cuts)].sort(), ['awake-admitMeet', 'awake-admitSolo', 'awake-carMeet', 'awake-carSolo']);
+});
+
+test('the notebook and first inspection keep the object concealed until the police reveal', () => {
+  assert.equal(classicArt('awake-silver', 0), 'arthur-right-hand.png');
+  assert.equal(evidenceArt['awake-silver'], 'arthur-right-hand');
+  for (let i = 0; i < 3; i++) assert.equal(classicArt('inspect-clip', i), 'police-staircase-cordon.png');
+  assert.equal(classicArt('inspect-clip', 3), 'willy-tie-clip.png');
 });

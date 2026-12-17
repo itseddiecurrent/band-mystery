@@ -5,9 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google" content="notranslate">
   <title data-i18n="樂隊酒局殺人事件">樂隊酒局殺人事件</title>
-  <link rel="stylesheet" href="./src/style.css?v=magnifier-clues-1">
-  <link rel="stylesheet" href="./src/tide.css?v=party-2">
-  <script type="module" src="./src/main.mjs?v=party-2"></script>
+  <link rel="stylesheet" href="./src/style.css?v=story-1">
+  <script type="module" src="./src/main.mjs?v=story-1"></script>
 </head>
 <body>
   <main>
@@ -53,9 +52,7 @@
           <p id="invite-error" role="alert" hidden data-i18n="邀请码不正确，请重试。">邀请码不正确，请重试。</p>
         </form>
         <div id="cover-actions" class="cover-actions" hidden>
-          <button id="echo-new" data-i18n="开始游戏">开始游戏</button>
-          <button id="echo-resume" hidden data-i18n="继续调查">继续调查</button>
-          <button id="new" data-i18n="原版故事">原版故事</button>
+          <button id="new" data-i18n="开始游戏">开始游戏</button>
           <button id="continue" data-i18n="继续游戏" hidden>继续游戏</button>
         </div>
       </div>
@@ -68,6 +65,7 @@
           <p id="lens-hint" role="status" hidden></p>
           <div id="hotspots"></div>
           <img id="portrait" alt="" hidden>
+          <span id="timeline" hidden></span>
           <div id="ending" role="status" hidden data-i18n="剧情结束">剧情结束</div>
         </div>
       </div>
@@ -76,8 +74,8 @@
         <span><strong id="speaker"></strong><span id="line"></span></span>
       </button>
       <nav class="plot-controls" aria-label="剧情导航" data-i18n-aria-label="剧情导航">
-        <button id="back" disabled data-i18n="← 后退">← 后退</button>
-        <button id="forward" disabled data-i18n="前进 →">前进 →</button>
+        <button id="back" disabled data-i18n="← 往前">← 往前</button>
+        <button id="forward" disabled data-i18n="继续 →">继续 →</button>
       </nav>
       <div id="actions"></div>
     </section>

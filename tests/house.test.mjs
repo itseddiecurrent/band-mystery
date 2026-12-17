@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, move, height, rise, nearby, spots, destinations, passable } from '../src/house.mjs';
-import { start, sites, collect, visits } from '../src/tide-engine.mjs';
 
 test('stairs connect both floors in both directions, with no sideways entry', () => {
   const p = spawn();
@@ -70,12 +69,24 @@ test('all interactions are physically reachable without the overview', () => {
   }
   assert.deepEqual([...targets], []);
 });
-test('looking around upstairs before the party leaves the three visits available', () => {
-  let s = start();
-  for (const id of ['room', 'lounge', 'girls']) {
-    assert.ok(!Object.hasOwn(visits, id));
-    s = collect(s, sites(s)[id][1][0], id);
+
+test('house navigation covers the investigation without introducing an opening route', async () => {
+  const { roomSpots } = await import('../src/house-ui.mjs');
+  const { scenes, jammerSearchRoutes, nearbyScenes } = await import('../src/content.mjs');
+  const locations = new Set(['tony-car', 'tony-tire-tracks']);
+  for (const network of [nearbyScenes, jammerSearchRoutes]) {
+    for (const [from, destinations] of Object.entries(network)) {
+      locations.add(from);
+      for (const id of destinations) locations.add(id);
+    }
   }
-  assert.equal(s.clues.length, 3);
-  assert.equal(s.flags.length, 0);
+  assert.deepEqual([...locations].sort(), Object.keys(roomSpots).sort());
+  for (const [location, spot] of Object.entries(roomSpots)) {
+    assert.ok(scenes[location]?.label, location);
+    assert.ok(spots[spot], spot);
+  }
+  assert.equal(roomSpots.yard, 'pier');
+  assert.equal(roomSpots['tony-car'], 'lot');
+  assert.equal(roomSpots.arthur, 'base');
+  assert.equal(roomSpots.landing, 'house');
 });

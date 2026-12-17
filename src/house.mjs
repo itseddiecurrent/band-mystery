@@ -114,3 +114,21 @@ export function nearby(p, point) {
   move(sample, x - p.x, z - p.z);
   return Math.hypot(sample.x - x, sample.z - z) < 0.12;
 }
+
+// Door thresholds are deliberately narrower than the clickable pin radius.
+// Walking along the hall or passing underneath a bedroom isn't an entry.
+export function roomAt({ x, z, upper }) {
+  if (upper) {
+    if (x < -3.25) return z < 0.35 ? 'band-bedroom' : 'miko-lili-bedroom';
+    if (x > 3.25) return 'wake';
+    return null;
+  }
+  if (z < -8.8 && x > 1) return 'cornfield';
+  if (z < -6.25) return 'yard';
+  if (z > 6.5 && x < -1.5) return 'tony-car';
+  if (Math.abs(x) > 8 || z > 6) return null;
+  if (x > 3.25 && z < 0.2) return 'tony';
+  if (x < -3.5 && z > -4 && z < 3.5) return 'fireplace';
+  if (Math.abs(x) < 1 && z >= 2 && z < 3.2) return 'arthur';
+  return null;
+}
